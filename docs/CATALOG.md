@@ -36,6 +36,23 @@ It's core-native in ComfyUI 0.40 (no custom node pack). The `image` module dispa
 | `qwen3vl_8b_int8_convrot.safetensors` | `Comfy-Org/Qwen-Image-2.1` | `text_encoders/` | ~8.7 GB | ⚠️ Qwen research license |
 | `qwen_image_2.1_vae_bf16.safetensors` | `Comfy-Org/Qwen-Image-2.1` | `vae/` | ~0.6 GB | ⚠️ Qwen research license |
 
+**For several distinct subjects, or people at work: Ming-Image 0.2 Design** (`--model ming_image_0.2_design_int8_convrot.safetensors`; MIT)
+
+Added after a 2026-12-24 comparison with Qwen-Image-2.1 (six prompts, two seeds each, 1536²; judged by eye):
+- **Better:** three race cars with the right colours and numbers (2 of 2; Qwen 0 of 2), a woodworker's hands on a
+  plane, and engraving. It took about 5 s an image against 10 s.
+- **Even:** poster text.
+- **Weaker:** it misspelled a mug's text once in two tries, and its seeds look alike.
+
+Text-to-image and logo overlay only: a product shot runs on Qwen-Image's edit and a relight on FLUX.2. Files from
+[`Comfy-Org/Ming-Image`](https://huggingface.co/Comfy-Org/Ming-Image):
+
+| File | Destination (`ComfyUI/models/…`) | Size | License |
+|------|----------------------------------|------|---------|
+| `ming_image_0.2_design_int8_convrot.safetensors` | `diffusion_models/` | ~6.2 GB | ✅ MIT |
+| `ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors` | `text_encoders/` | ~19.5 GB | ✅ MIT |
+| `ming_image_vae_bf16.safetensors` | `vae/` | ~0.25 GB | ✅ MIT |
+
 **Fast alternative: Z-Image** (`--model z_image_turbo_nvfp4.safetensors`; Apache-2.0)
 
 Z-Image is ComfyUI core-native (support added in 0.22.3 — **no custom node

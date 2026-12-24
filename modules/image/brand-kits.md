@@ -33,7 +33,7 @@ works for every brand immediately. This is the backbone — even brands with no 
 get consistent look from style + palette words.
 
 The manifest `negative` goes into the image and video graphs' negative text (video appends its own
-family's list) and the sidecar records what the graph carries. Z-Image has no negative text (it zeroes
+family's list) and the sidecar records what the graph carries. Ming-Image has no negative at all, and Z-Image has no negative text (it zeroes
 its negative with `ConditioningZeroOut`, even the CFG-4 `base` variant, so its sidecars record `""`), and
 audio never takes it: music and sfx have no text negative (Stable Audio 3's stays empty, ACE-Step zeroes
 its conditioning), and foley uses `audio.foley_negative` instead.
@@ -65,7 +65,7 @@ toggle and lands in a separate V2 plan — adding it doesn't disturb V1.
 and `product` (table below), plus `relight`, which uses FLUX.2 (`brand-flux2-relight.json`) unless
 `--model` names a Qwen-Image file (`brand-qwen-image-relight.json`, a reference edit at the source's size). The
 **default backend is Qwen-Image-2.1**. The filler picks the graph family from the model name:
-`qwen_image*` → the `brand-qwen-image-*` graphs, `z_image*` → `brand-zimage-*`, and `flux2*` → the
+`qwen_image*` → the `brand-qwen-image-*` graphs, `ming_image*` → `brand-ming-image-*`, `z_image*` → `brand-zimage-*`, and `flux2*` → the
 FLUX.2 graphs. It addresses nodes by a stable `_meta.title` (see `brandkit/nodes.py`), so re-saving
 a graph in ComfyUI can't silently misroute an edit.
 
@@ -78,7 +78,8 @@ a graph in ComfyUI can't silently misroute an edit.
 The earlier backends stay one setting away: set the model in `brand.yaml` or pass `--model`
 (see [`../../docs/CATALOG.md`](../../docs/CATALOG.md)). **Z-Image** (`z_image_turbo_*`, the
 default before v0.6.0) uses the `brand-zimage-*` graphs; its `product` mode is an img2img
-re-render at the product photo's size. **FLUX.2** (`flux2*`) uses `brand-txt2img.json` /
+re-render at the product photo's size. **Ming-Image** (`ming_image*`) has `txt2img` and `logo`; its product
+shots run on the Qwen-Image edit. **FLUX.2** (`flux2*`) uses `brand-txt2img.json` /
 `brand-logo-overlay.json` / `brand-product-mockup.json`, and is also what `--mode relight` runs on by
 default (a brand's default model doesn't choose the relight; `--model` does).
 

@@ -104,9 +104,10 @@ Three modes, all live-validated on Blender 5.1 / RTX 5090:
   size you drew it). GLB stays in metres per glTF. After scaling the model is set back on the floor, centred. **`--solid`** (needs `--scale-mm` and
   `pip install -e ".[print]"`) is the print path for TRELLIS.2 and Pixal3D meshes, which are thin
   double-sided sheets that `--watertight` turns into hollow shells: Blender writes the mesh as a raw
-  STL in mm at the print size (`mesh_raw_mm.py`, seams welded, small holes capped), the host rebuilds
-  it as one solid (`scripts/brandkit/solidify.py`: closes leaks, keeps only the outer skin, Poisson
-  reconstruction; 1–3 minutes and up to about 2 GB of RAM on the CPU), and this template finishes it
+  STL in mm at the print size (`mesh_raw_mm.py`, seams welded, small holes capped), it is
+  rebuilt as one solid (on ComfyUI's GPU remesh in 10–20 s when ComfyUI is running, else on the CPU with
+  `scripts/brandkit/solidify.py` in 1–3 minutes; `--solid-engine auto|comfy|cpu`, see
+  [`../threed/README.md`](../threed/README.md)), and this template finishes it
   (specks under 1% of the largest piece dropped and reported, decimation pinches repaired). Every STL it writes is **print-checked** (size in
   mm, closed, pieces, volume, SOLID vs HOLLOW; `scripts/brandkit/printcheck.py`), and the report lands
   in the console and the sidecar. A HOLLOW verdict points to `--solid`. Only a cavity sealed off from the

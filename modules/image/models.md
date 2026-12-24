@@ -1,7 +1,7 @@
 # Image module — models
 
-Three backends are supported. **Qwen-Image-2.1 is the default**; Z-Image (fast) and FLUX.2
-(cinematic, the default relight) are selected by passing a `z_image*` / `flux2*` model name or pinning one
+Four backends are supported. **Qwen-Image-2.1 is the default**; Ming-Image (several distinct subjects), Z-Image
+(fast) and FLUX.2 (cinematic, the default relight) are selected by passing a `ming_image*` / `z_image*` / `flux2*` model name or pinning one
 in a brand. Relight also runs on Qwen-Image-2.1 with `--model qwen_image_2.1_int8_convrot.safetensors`
 (no extra files).
 
@@ -28,6 +28,23 @@ License: [Qwen research license](https://huggingface.co/Qwen/Qwen-Image-2.1/blob
 Apache-2.0 like Z-Image). Chimera picks the best model regardless of license; a fork that needs other
 terms can pin `z_image_turbo_nvfp4.safetensors` instead. The template's optional prompt-enhancer
 encoders (`qwen3.5_9b_qwen_image_2.1_pe_*`, ~8.8 GB each) are **not** needed.
+
+---
+
+## Ming-Image 0.2 Design (several distinct subjects, people at work)
+
+Core-native in ComfyUI (validated on 0.50.0), no node pack. From
+[`Comfy-Org/Ming-Image`](https://huggingface.co/Comfy-Org/Ming-Image):
+
+| File | Destination (`ComfyUI/models/…`) | Size | License |
+|------|----------------------------------|------|---------|
+| `ming_image_0.2_design_int8_convrot.safetensors` | `diffusion_models/` | ~6.2 GB | ✅ MIT |
+| `ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors` | `text_encoders/` | ~19.5 GB | ✅ MIT |
+| `ming_image_vae_bf16.safetensors` | `vae/` | ~0.25 GB | ✅ MIT |
+
+**Memory:** the weights come to ~26 GB, mostly the text encoder, which ComfyUI unloads before sampling. The same
+repo has a smaller encoder, `ming_image_0.2_ling_mini_2.0_layer_w4a8.safetensors` (~12.8 GB, not tested here): change
+`clip_name` in the two `brand-ming-image-*` templates to use it. On a small card, Z-Image is the lighter choice.
 
 ---
 

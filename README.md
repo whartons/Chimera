@@ -64,7 +64,7 @@ chimera free                # clear GPU memory: unload Ollama's models (waiting 
 **Generate — no brand, no setup** (output → `outputs/<media>/`):
 
 ```bash
-chimera image --subject "an armored rover"               # Qwen-Image-2.1 txt2img (--model z_image…/flux2… to switch)
+chimera image --subject "an armored rover"               # Qwen-Image-2.1 txt2img (--model ming_image…/z_image…/flux2… to switch)
 chimera image --subject "a chrome emblem" --upscale      # + 4× SeedVR2 upscale
 chimera video --from-image start.png --subject "rolls forward, dust"   # Wan 2.2 image→video (--camera static|pan-left|…; --model ltx23 for synced audio)
 chimera audio --mode music --subject "logo sting"        # text→stinger (Stable Audio 3; --model acestep --lyrics "…" sings)
@@ -128,14 +128,14 @@ roles itself, and no `CHIMERA_*` keys are read.
 | **Reproducible** | every render writes a provenance sidecar; `chimera replay` re-runs it on the recorded model and stops if anything changed since | [below](#-reproducibility--replay) |
 | **Preflight & updates** | `chimera doctor` / `update-check` / `free` (clears GPU memory); a weekly issue flags packs behind upstream, security advisories and outdated host apps; monthly and quarterly checklists | [MAINTENANCE.md](docs/MAINTENANCE.md) · [UPDATING.md](docs/UPDATING.md) |
 | **Blackwell tuning** | cu130 FP4 kernels + SageAttention + NVFP4 — **2.7× measured** on a 5090 | [BLACKWELL-TUNING.md](docs/BLACKWELL-TUNING.md) |
-| **Tested, GPU-free** | **1574 unit tests** (mocked ComfyUI), ruff, cross-platform CI (Linux + Windows) | [STACK.md](docs/STACK.md) |
+| **Tested, GPU-free** | **1599 unit tests** (mocked ComfyUI), ruff, cross-platform CI (Linux + Windows) | [STACK.md](docs/STACK.md) |
 
 ## 🧩 Modules
 | Module | What it does | Status |
 |--------|--------------|--------|
 | [`agent`](modules/agent/self-correction.md) | Self-correction loop (generate → VLM judge → refine) — 2D image, textured 3D mesh (`--pipeline mesh3d`), and parametric CAD (`--pipeline cad`, an LLM writes the FreeCAD script) | ✅ |
 | [`agent`](modules/agent/) | MCP bridge + security model — drive ComfyUI from an assistant | ✅ |
-| [`image`](modules/image/) | Qwen-Image-2.1 (default) · Z-Image · FLUX.2 — txt2img / logo / product edit / relight · `--upscale` | ✅ |
+| [`image`](modules/image/) | Qwen-Image-2.1 (default) · Ming-Image · Z-Image · FLUX.2 — txt2img / logo / product edit / relight · `--upscale` | ✅ |
 | [`video`](modules/video/) | Wan 2.2 image-to-video (default) + Fun Camera moves (`--camera`) + RelayVSR 2× `--upscale` · LTX-2.3 with native synced audio (`--model ltx23`) | ✅ |
 | [`audio`](modules/audio/) | Stable Audio 3 (music + sound effects) · ACE-Step (`--model acestep`, sings `--lyrics`) · HunyuanVideo-Foley (video → SFX) | ✅ |
 | [`threed`](modules/threed/) | TRELLIS.2 (default, textured PBR) · Pixal3D · Hunyuan3D 2.1 (shape only) — image → mesh (GLB / STL / OBJ) | ✅ |

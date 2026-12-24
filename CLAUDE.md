@@ -63,7 +63,7 @@ chimera/
 │   │                    #   comfy, nodes, provenance, replay (sidecar-inputs/replay contract),
 │   │                    #   dcc (runner core) + dcc_cli (render/cad/finalize orchestration),
 │   │                    #   gpu (ComfyUI/Ollama GPU-memory hand-off), memguard (refuse a job whose
-│   │                    #   models won't fit in system memory), solidify + printcheck
+│   │                    #   models won't fit in system memory), comfy_solid / solidify + printcheck
 │   │                    #   (3D printing: AI sheet -> one solid; STL size/closed/solid check)
 │   └── agent/           # self-correction loop: rubric, expander, judge, loop, llm, geometry,
 │                        #   auto_generate, cad_generate, render_generate, finalize
@@ -80,7 +80,7 @@ Each **generative module** (`image`, `video`, `audio`, `threed`) contains at lea
 - `README.md` — what it does, which models, VRAM needs, license notes.
 - one or more sanitized, importable ComfyUI workflow templates (the canonical copies
   live in `workflows/templates/`; a module may carry several, e.g. image has Qwen-Image-2.1
-  (default) + Z-Image + FLUX.2 variants).
+  (default) + Ming-Image + Z-Image + FLUX.2 variants).
 - `models.md` — model name + Hugging Face / Civitai URL + license + where the file goes
   in `ComfyUI/models/...`. Never hardcode local absolute paths in tracked files.
 
@@ -164,7 +164,7 @@ stale doc is a bug.
   `HOST_APPS` / `COMFY_REF` in `scripts/update_report.py` (a test checks they match).
 - **Test-count change** → the count claims in `README.md` and `docs/STACK.md` (CI's Linux leg installs
   `[images]` + `[print]` and matches the local count; the Windows leg uses `[dev]` only, so its 9 Pillow-gated
-  and 39 print-gated tests skip there: Windows CI = local − 48; `[print]` can't go on Windows, since
+  and 54 print-gated tests skip there: Windows CI = local − 63; `[print]` can't go on Windows, since
   scikit-image pulls in Pillow).
 - **Cutting a release** → move `CHANGELOG.md` `[Unreleased]` into the new version, bump
   `pyproject.toml` `version`, then tag + create the GitHub release.

@@ -1,4 +1,4 @@
-# `image` — brand-aware image generation (Qwen-Image-2.1 default · Z-Image · FLUX.2)
+# `image` — brand-aware image generation (Qwen-Image-2.1 default · Ming-Image · Z-Image · FLUX.2)
 
 ![A chunky sci-fi utility robot, generated with the Qwen-Image-2.1 text-to-image workflow](../../docs/images/chimera-sample-image.png)
 
@@ -22,6 +22,14 @@ and **FLUX.2** as the cinematic / relight backend. Switching is one flag (`--mod
 - [`workflow.qwen-image-product.template.json`](workflow.qwen-image-product.template.json) — product
   mockup as a **reference edit** (the product photo is a reference image to the text encoder). Copy also in
   [`../../workflows/templates/brand-qwen-image-product.json`](../../workflows/templates/brand-qwen-image-product.json).
+
+**Ming-Image templates**
+- [`workflow.ming-image-txt2img.template.json`](workflow.ming-image-txt2img.template.json) — Ming-Image 0.2
+  text-to-image (12 steps). Copy also in
+  [`../../workflows/templates/brand-ming-image-txt2img.json`](../../workflows/templates/brand-ming-image-txt2img.json).
+- [`workflow.ming-image-logo-overlay.template.json`](workflow.ming-image-logo-overlay.template.json) — the same +
+  in-graph brand logo composite. Copy also in
+  [`../../workflows/templates/brand-ming-image-logo-overlay.json`](../../workflows/templates/brand-ming-image-logo-overlay.json).
 
 **Z-Image templates**
 - [`workflow.zimage-txt2img.template.json`](workflow.zimage-txt2img.template.json) — Z-Image
@@ -126,9 +134,15 @@ python scripts/generate.py image \
   --model flux2_dev_fp8mixed.safetensors     # or z_image_turbo_nvfp4.safetensors
 ```
 
+**When to try Ming-Image** (`--model ming_image_0.2_design_int8_convrot.safetensors`): several subjects
+that must stay distinct (three cars, each with its own colour and number), or people using their hands. In a
+2026-12-24 comparison it beat Qwen-Image there, at about half the time. Check any text letter by letter, and change
+the prompt for variety, since its seeds look alike. It works for `txt2img` and `logo`; `product` runs on
+Qwen-Image's edit and `relight` on FLUX.2, and a note says so.
+
 Or pin `defaults.model` in `brand.yaml` (brandless runs and brands that don't pin a model use
 Qwen-Image-2.1). The dispatch logic in `scripts/brandkit/workflow.py` (`family()`) routes file names
-starting with `qwen_image` to the Qwen-Image templates, `z_image` to the Z-Image templates, and everything
+starting with `qwen_image` to the Qwen-Image templates, `ming_image` to the Ming-Image templates, `z_image` to the Z-Image templates, and everything
 else to the FLUX.2 templates; it reads the file name, so a model in a subfolder (`qwen/qwen_image_…`) is
 sorted correctly. To re-run an old render on a new model, use `chimera replay <sidecar> --model <file>`: only
 the prompt is compared with the record (the negative and settings change with the model by design), a
@@ -160,6 +174,17 @@ CLIPLoader(qwen3vl_8b_int8_convrot, qwen_image) -> TextEncodeQwenImage21        
 EmptyLatentImage(brand width x height) ──────────────┘
       -> VAEDecode(qwen_image_2.1_vae) -> [logo composite / watermark / upscale] -> SaveImage
 ```
+
+### Ming-Image 0.2 — several distinct subjects
+
+```
+UNETLoader(ming_image_0.2_design_int8_convrot) → ModelSamplingFlux(shift 0.5–1.15, at the image's size)
+CLIPLoader(ling_mini_2.0, type="qwen_image") → CLIPTextEncode → BasicGuider
+RandomNoise + euler + BasicScheduler(simple, 12 steps) → SamplerCustomAdvanced → VAEDecode → SaveImage
+```
+
+Guidance is distilled in, so there is one prompt and no negative (sidecars record `""`), and a brand's `steps` /
+`guidance` don't apply. The filler sets the size on both the latent and `ModelSamplingFlux`.
 
 ### Z-Image — fast alternative
 

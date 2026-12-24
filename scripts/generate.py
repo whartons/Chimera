@@ -196,8 +196,9 @@ def _prepare_image(args, m, brand_dir, client, ap):
            "upscale": args.upscale,
            "upscale_model": args.upscale_model}  # raw; the filler resolves brand/default
     if args.mode == "relight":
-        if args.model and image_filler.family(args.model) == "zimage":
-            print(f"note: relight is a FLUX.2 or Qwen-Image edit and Z-Image has none, so it renders on "
+        if args.model and image_filler.family(args.model) in ("zimage", "ming"):
+            name = "Z-Image" if image_filler.family(args.model) == "zimage" else "Ming-Image"
+            print(f"note: relight is a FLUX.2 or Qwen-Image edit and {name} has none, so it renders on "
                   f"{image_filler.DEFAULT_RELIGHT_MODEL}, not {args.model}", file=sys.stderr)
         # relight (a FLUX.2 or Qwen-Image edit): --asset is the source still to relight. Search the
         # usual input locations incl. prior renders; brandless -> treat --asset as a direct path.
@@ -208,6 +209,8 @@ def _prepare_image(args, m, brand_dir, client, ap):
         sz = _image_size(asset_path)
         if sz:   # relight renders at the source's native size -> true watermark canvas
             fkw["canvas"] = sz
+    if args.mode == "product" and image_filler.family(args.model or m.defaults.model) == "ming":
+        print(f"note: Ming-Image can't take a product photo, so this renders on {resolved}", file=sys.stderr)
     if args.mode in ("logo", "product"):
         # a product shot may start from one of the brand's own renders (the image -> video -> 3D chain)
         subdirs = ("logos",) if args.mode == "logo" else ("products", "outputs/images")
@@ -580,6 +583,7 @@ def main():
                           "(25-step, default for product img2img)")
     img.add_argument("--model", default=None,
                      help="override the image model/family by file name (default Qwen-Image-2.1; e.g. "
+                          "ming_image_0.2_design_int8_convrot.safetensors for Ming-Image, "
                           "z_image_turbo_nvfp4.safetensors for Z-Image, flux2_dev_fp8mixed.safetensors for FLUX.2)")
     img.add_argument("--upscale", action="store_true",
                      help="4x upscale of the output with SeedVR2 (decode -> [watermark] -> upscale -> save)")
@@ -673,7 +677,12 @@ def main():
     rn.add_argument("--solid", action="store_true",
                     help="(finish) rebuild a thin, double-sided AI mesh (TRELLIS.2, Pixal3D) as one solid for "
                          "printing: closes leaks, keeps only the outer skin, Poisson-reconstructs it. Needs "
-                         "--scale-mm and the [print] extra; about 3 minutes on the CPU for a 230 mm print")
+                         "--scale-mm and the [print] extra; about 20 seconds on ComfyUI's GPU, or 1-3 minutes on the CPU")
+    rn.add_argument("--solid-engine", dest="solid_engine", choices=["auto", "comfy", "cpu"], default="auto",
+                    help="(finish, --solid) auto (default): ComfyUI's solid remesh when it's running and can do it "
+                         "(core since 0.42), else the CPU; comfy or cpu = only that one")
+    rn.add_argument("--comfy-url", dest="comfy_url", default=DEFAULT_COMFY_URL,
+                    help="(finish, --solid) the ComfyUI to use")
     rn.add_argument("--scale-mm", dest="scale_mm", type=float, default=None,
                     help="(finish) longest side in mm; STL is always written in millimetres")
     rn.add_argument("--color", choices=["auto", "material", "project", "keep"], default="auto",

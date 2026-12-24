@@ -15,6 +15,7 @@ from pathlib import Path
 from . import blender as blender_runner
 from . import finalize as finalize_core
 from . import freecad as freecad_runner
+from .comfy import DEFAULT_URL as DEFAULT_COMFY_URL
 from .comfy import ComfyClient
 from .dcc import job_outputs
 from .manifest import ManifestError, default_manifest, load_manifest
@@ -118,6 +119,27 @@ def _print_tools():
     return solidify, printcheck
 
 
+def _make_solid(args, solidify, raw, dst):
+    """--solid step 2: one solid from the raw mm STL, on ComfyUI's GPU remesh or the CPU (--solid-engine; auto tries
+    ComfyUI and falls back). Returns the info for the sidecar."""
+    engine = getattr(args, "solid_engine", None) or "auto"
+    if engine != "cpu":
+        from . import comfy_solid
+        try:
+            info = comfy_solid.solid_file(ComfyClient(getattr(args, "comfy_url", None) or DEFAULT_COMFY_URL), raw, dst,
+                                          target_tris=args.target_tris)
+            print(f"solid: rebuilt on ComfyUI in {info['seconds']:.0f} s, {info['volume_cm3']} cm3")
+            return info
+        except comfy_solid.SolidUnavailable as e:
+            if engine == "comfy":
+                raise ValueError(f"{e}; --solid-engine cpu doesn't need ComfyUI") from e
+            print(f"note: using the CPU for --solid ({e})", file=sys.stderr)
+    print("solidify: rebuilding the mesh as one solid (CPU, a few minutes for a large print)...")
+    info = {"engine": "cpu", **solidify.solidify_file(raw, dst)}
+    print(f"solidify: closing radius {info['close_mm']} mm, {info['volume_cm3']} cm3 solid")
+    return info
+
+
 def _check_stls(paths, tools):
     """Print-check every STL output (size in mm, closed, pieces, SOLID vs HOLLOW). Returns {name: report};
     skips with a note when the [print] extra isn't installed. A check that fails is reported, never raised: it runs
@@ -200,17 +222,15 @@ def run_render(args, repo_root, ap):
             blender_runner.run_template(tdir / _RAW_MM_TEMPLATE,
                                         {"mesh": str(asset), "out": str(raw), "size_mm": args.scale_mm},
                                         blender_bin=args.blender_bin, timeout=args.timeout or RENDER_TIMEOUT)
-            print("solidify: rebuilding the mesh as one solid (CPU, a few minutes for a large print)...")
             mesh_in = tmp / "solid_mm.stl"
             # its ValueError (an open or empty mesh) and MemoryError reached the user as tracebacks (2026-10-25)
             try:
-                solid_info = tools[0].solidify_file(raw, mesh_in)
+                solid_info = _make_solid(args, tools[0], raw, mesh_in)
             except MemoryError:
                 print("render failed: solidify ran out of memory (it needs about 2.5 GB free); close other "
                       "programs and retry", file=sys.stderr); sys.exit(1)
             except ValueError as e:
                 print(f"render failed: solidify: {e}", file=sys.stderr); sys.exit(1)
-            print(f"solidify: closing radius {solid_info['close_mm']} mm, {solid_info['volume_cm3']} cm3 solid")
         manifest = blender_runner.run_template(
             template, _render_params(args, mesh_in, tmp, seed),
             blender_bin=args.blender_bin, timeout=args.timeout or RENDER_TIMEOUT)
