@@ -1,6 +1,6 @@
 """Minimal ComfyUI HTTP client: queue a prompt, poll, list output files."""
 from __future__ import annotations
-import json, time, urllib.error, urllib.request
+import json, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 DEFAULT_URL = "http://127.0.0.1:8000"
@@ -19,7 +19,7 @@ class ComfyClient:
         with urllib.request.urlopen(self._url(path), timeout=self.timeout) as r:
             return json.loads(r.read())
 
-    def _upload(self, file_path, subfolder="", overwrite=False) -> str:
+    def _upload(self, file_path, subfolder="", overwrite=False, folder="input") -> str:
         """POST a local file into ComfyUI's input/ dir via /upload/image (stores any file
         type). Returns the name to reference in a Load* node (subfolder-prefixed if any).
 
@@ -37,7 +37,7 @@ class ComfyClient:
                     + f'Content-Disposition: form-data; name="{name}"'.encode() + crlf + crlf
                     + str(value).encode() + crlf)
 
-        body = field("type", "input") + field("overwrite", "true" if overwrite else "false")
+        body = field("type", folder) + field("overwrite", "true" if overwrite else "false")
         if subfolder:
             body += field("subfolder", subfolder)
         body += (b"--" + boundary.encode() + crlf
@@ -55,6 +55,17 @@ class ComfyClient:
     def upload_image(self, file_path, subfolder="", overwrite=False) -> str:
         """Upload a local image into ComfyUI's input dir so LoadImage can resolve it."""
         return self._upload(file_path, subfolder=subfolder, overwrite=overwrite)
+
+    def upload_temp(self, file_path) -> str:
+        """Upload a file into ComfyUI's temp folder, which it empties when it starts. A loader reads it as
+        "<name> [temp]"."""
+        return self._upload(file_path, folder="temp")
+
+    def download(self, filename, subfolder="", type="output") -> bytes:
+        """GET /view: the bytes of a file in ComfyUI's output, input or temp folder."""
+        q = urllib.parse.urlencode({"filename": filename, "subfolder": subfolder, "type": type})
+        with urllib.request.urlopen(self._url(f"/view?{q}"), timeout=self.timeout) as r:
+            return r.read()
 
     def upload_video(self, file_path, subfolder="", overwrite=False) -> str:
         """Upload a local video into ComfyUI's input dir so LoadVideo can resolve it."""

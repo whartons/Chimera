@@ -6,6 +6,21 @@ All notable changes to Chimera are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.6] - 2026-12-24
+
+Two additions from the December model comparison.
+
+### Added
+- **Ming-Image 0.2 as an image model: `--model ming_image_0.2_design_int8_convrot.safetensors`.** It keeps several
+  subjects distinct (three race cars, each with its own colour and number) and draws working hands better than
+  Qwen-Image-2.1, in about half the time. Qwen-Image stays the default: Ming-Image's seeds look alike, and it can
+  misspell short text. It covers `txt2img` and `logo`; `product` runs on Qwen-Image's edit and `relight` on FLUX.2.
+  MIT, ~26 GB of files from `Comfy-Org/Ming-Image`.
+- **`--solid` runs on the GPU through ComfyUI: about 15 seconds instead of 1–3 minutes, with finer creases kept.**
+  It uses ComfyUI's own solid remesh (no model files). `--solid-engine auto` (the default) falls back to the CPU when
+  ComfyUI isn't running, is too old, or returns a thin shell because the mesh has a large opening; `cpu` keeps the
+  old behaviour.
+
 ## [0.6.5] - 2026-12-24
 
 The December update window: ComfyUI 0.50.0, Blender 5.2.6 LTS and FreeCAD 26.3 are the new reference builds, each

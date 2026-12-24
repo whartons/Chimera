@@ -199,7 +199,20 @@ pip install -e ".[print]"      # numpy + scipy + scikit-image
 chimera render --mode finish --from trophy.glb --solid --scale-mm 228.6 --formats stl,glb
 ```
 
-`--solid` (`scripts/brandkit/solidify.py`):
+`--solid` has two engines, and `--solid-engine auto` (the default) picks for you:
+
+- **ComfyUI, on the GPU** (`scripts/brandkit/comfy_solid.py`): core `RemeshMesh`'s solid mode, a graph cut between
+  inside and outside. About 10–20 s and 8 GB of GPU memory, no model files, nothing left in ComfyUI's folders. It
+  needs ComfyUI ≥ 0.42 running (checked on 0.50.0). On 14 TRELLIS.2 / Pixal3D meshes (2026-12-24) every
+  result was one closed solid per body, it kept finer creases than the CPU engine, and three trophies matched their
+  approved print files within 1.5% of volume.
+- **The CPU** (`scripts/brandkit/solidify.py`): 1–3 minutes, needs no ComfyUI, and seals large openings.
+
+`auto` uses the CPU when ComfyUI isn't running, is too old, fails, or returns a thin shell: a mesh with a large
+opening (a box without its lid) comes back from the graph cut as a skin about a voxel thick. A note says when that
+happens. `--solid-engine comfy` or `cpu` uses only that one, and the sidecar records which one ran.
+
+How the CPU engine works:
 1. **Find the outside.** Voxelize every triangle at 1/762 of the longest side (0.3 mm at 230 mm, 0.05 mm at
    the finest), coarser only when the grid would pass 120 M voxels (a chunky 230 mm print gets about 0.5 mm),
    so a small print's gaps and radii shrink with it instead of webbing shut. Close

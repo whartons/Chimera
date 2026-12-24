@@ -2,7 +2,7 @@
 Nodes are addressed by stable _meta.title (see nodes.find_node_by_title), not numeric id."""
 from __future__ import annotations
 from pathlib import Path
-from .manifest import BrandManifest
+from .manifest import BrandManifest, Defaults
 from .nodes import find_node_by_title, NodeNotFound, assert_free_ids, load_template, model_file, node as _n
 from .watermark import logo_geometry
 
@@ -16,10 +16,17 @@ _TEMPLATES = {
     # rendered at the still's own size.
     "qwen": {"txt2img": "brand-qwen-image-txt2img.json", "logo": "brand-qwen-image-logo-overlay.json",
              "product": "brand-qwen-image-product.json", "relight": "brand-qwen-image-relight.json"},
+    # Ming-Image 0.2 only makes images from text here; product and relight resolve to a model that edits
+    # (resolve_image_model)
+    "ming": {"txt2img": "brand-ming-image-txt2img.json", "logo": "brand-ming-image-logo-overlay.json"},
 }
 # Qwen-Image-2.1's validated sampler settings (official template: euler/simple, 25 steps, CFG 1). Like
 # the Z-Image variants they are fixed per model; a brand's FLUX.2 steps/guidance don't apply.
 _QWEN = {"steps": 25, "cfg": 1.0}
+# Ming-Image 0.2 Design's (12 steps, guidance distilled in): the same rule.
+_MING_STEPS = 12
+# What a product shot runs on when the model can't take the photo as a reference (Ming-Image)
+PRODUCT_EDIT_MODEL = Defaults.model
 # Relight is a FLUX.2 ReferenceLatent edit by default, or a Qwen-Image-2.1 reference edit when --model names a
 # Qwen-Image file (2026-11-12 bake-off: Qwen relights more faithfully and keeps more detail in ~18 GB; FLUX.2 did a
 # two-light brief the Qwen edit missed). Z-Image has no edit here, and a brand's default model doesn't choose the
@@ -43,12 +50,14 @@ UPSCALE_FACTOR = 4
 
 
 def family(model):
-    """'zimage' | 'qwen' | 'flux2' (anything else runs the FLUX.2 graph), from the model's file name."""
+    """'zimage' | 'qwen' | 'ming' | 'flux2' (anything else runs the FLUX.2 graph), from the model's file name."""
     name = model_file(model)
     if name.startswith("z_image"):
         return "zimage"
     if name.startswith("qwen_image"):
         return "qwen"
+    if name.startswith("ming_image"):
+        return "ming"
     return "flux2"
 
 
@@ -106,10 +115,13 @@ def resolve_image_model(mode, variant, model):
     """The model file the image graph will actually load — for the sidecar. Z-Image's variant
     determines the file (e.g. product/--variant base -> z_image_bf16, not the brand's turbo
     default); FLUX.2 (and anything non-z_image) loads the given model name as-is. A relight runs on
-    FLUX.2 or Qwen-Image; Z-Image has no edit, so it resolves to DEFAULT_RELIGHT_MODEL — keeping the
-    graph and the sidecar in agreement on a single source of truth."""
-    if mode == "relight" and family(model) == "zimage":
+    FLUX.2 or Qwen-Image; Z-Image and Ming-Image have no edit, so they resolve to DEFAULT_RELIGHT_MODEL — keeping
+    the graph and the sidecar in agreement on a single source of truth. A product shot on Ming-Image resolves to
+    PRODUCT_EDIT_MODEL (Qwen-Image's reference edit)."""
+    if mode == "relight" and family(model) in ("zimage", "ming"):
         return DEFAULT_RELIGHT_MODEL
+    if mode == "product" and family(model) == "ming":
+        return PRODUCT_EDIT_MODEL
     if family(model) == "zimage":
         return _ZIMAGE_VARIANTS[_zimage_variant(mode, variant, model)]["model"]
     return model
@@ -167,6 +179,17 @@ def _apply_qwen(wf, m, positive, negative, seed, model):
     s["seed"], s["steps"], s["cfg"] = seed, _QWEN["steps"], _QWEN["cfg"]
     lat = _n(wf, "brand:latent")["inputs"]
     lat["width"], lat["height"] = m.defaults.width, m.defaults.height
+
+
+def _apply_ming(wf, m, positive, seed, model):
+    # guidance is distilled in: one conditioning, so the graph has no negative (the sidecar records "")
+    _n(wf, "brand:unet")["inputs"]["unet_name"] = model
+    _n(wf, "brand:positive")["inputs"]["text"] = positive
+    _n(wf, "brand:noise")["inputs"]["noise_seed"] = seed
+    _n(wf, "brand:scheduler")["inputs"]["steps"] = _MING_STEPS
+    for title in ("brand:latent", "brand:model_sampling"):   # the sampling shift depends on the image size
+        size = _n(wf, title)["inputs"]
+        size["width"], size["height"] = m.defaults.width, m.defaults.height
 
 
 def _inject_lora(wf: dict, m: BrandManifest):
@@ -261,6 +284,8 @@ def build_workflow(repo_root, m: BrandManifest, mode: str, positive: str, negati
         _apply_zimage(wf, m, positive, seed, mode, variant, model)
     elif fam == "qwen":
         _apply_qwen(wf, m, positive, negative, seed, resolved)
+    elif fam == "ming":
+        _apply_ming(wf, m, positive, seed, resolved)
     else:
         # FLUX/other: write the resolved model — the same value _resolve_model_used records — so a
         # --model override (or the relight FLUX.2 fallback) reaches the graph AND the sidecar identically.

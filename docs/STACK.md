@@ -35,17 +35,17 @@ flowchart TD
 ---
 
 ## 1 · Language & Python packages
-The `chimera` package (**v0.6.5**, MIT) is pure Python with one required runtime dependency.
+The `chimera` package (**v0.6.6**, MIT) is pure Python with one required runtime dependency.
 
 | Package | Version | Scope | Used for |
 |---------|---------|-------|----------|
 | **Python** | `>=3.12` | runtime | everything |
 | **pyyaml** | `>=6` | runtime (required) | parse `brand.yaml` manifests |
-| **pytest** | `>=8` | dev | the GPU-free test suite (1574 tests) |
+| **pytest** | `>=8` | dev | the GPU-free test suite (1599 tests) |
 | **ruff** | `>=0.17.1,<0.18` | dev | lint — correctness + likely-bug + modern-syntax (`select=["F", "B", "UP"]`); one minor, the same as the pre-commit hook, so a new ruff can't break CI unannounced |
 | **pytest-cov** | `>=5` | dev | coverage gate (`--cov-fail-under=85`) |
 | **pillow** | `>=12.3` (12.2 has 6 PYSEC advisories) | optional `[images]` | non-PNG logo sizing (`generate._image_size`) — graceful PNG-header fallback if absent; **required by the mesh3d and cad agent loops**, whose judged contact sheet it builds (`auto_generate.py` refuses `--pipeline mesh3d\|cad` without it) |
-| **numpy** / **scipy** / **scikit-image** | `>=1.26` / `>=1.11` / `>=0.22` | optional `[print]` | 3D printing: `render --mode finish --solid` (`brandkit/solidify.py`: voxel closing, FFT Poisson, marching cubes) and the STL print check (`brandkit/printcheck.py`, numpy + scipy); without them `--solid` asks for the extra and the check is skipped with a note |
+| **numpy** / **scipy** / **scikit-image** | `>=1.26` / `>=1.11` / `>=0.22` | optional `[print]` | 3D printing: `render --mode finish --solid` (on the GPU through ComfyUI, `brandkit/comfy_solid.py`, or on the CPU, `brandkit/solidify.py`: voxel closing, FFT Poisson, marching cubes) and the STL print check (`brandkit/printcheck.py`, numpy + scipy); without them `--solid` asks for the extra and the check is skipped with a note |
 | **av** (PyAV) | `>=12` | optional `[video]` | foley fps/duration auto-probe (`generate._probe_video`) for clips without a Chimera sidecar (Chimera renders carry exact timing in theirs) — degrades to explicit `--fps/--duration` if absent |
 
 `pip install -e ".[dev]"` for the full tooling; `[images]`/`[video]`/`[print]` are opt-in host-side helpers,
@@ -113,7 +113,7 @@ scheduled job re-scans upstream and the pin only advances after a clean result.
 ## 5 · Models (defaults — full inventory in [`CATALOG.md`](CATALOG.md))
 | Modality | Default | Family / source |
 |----------|---------|-----------------|
-| Image | **Qwen-Image-2.1** (`qwen_image_2.1_int8_convrot`) | Comfy-Org · Qwen research license · Z-Image (fast) and FLUX.2 (cinematic, the default relight) via `--model`; `--mode relight --model qwen_image…` relights on Qwen in ~18 GB |
+| Image | **Qwen-Image-2.1** (`qwen_image_2.1_int8_convrot`) | Comfy-Org · Qwen research license · Ming-Image 0.2 (several distinct subjects, people at work; MIT), Z-Image (fast) and FLUX.2 (cinematic, the default relight) via `--model`; `--mode relight --model qwen_image…` relights on Qwen in ~18 GB |
 | Image — `--upscale` | **SeedVR2 7B** (`seedvr2_7b_int8_convrot`) | Comfy-Org · Apache-2.0 · ESRGAN (`4x-UltraSharp.pth`) via `--upscale-model` |
 | Video | **Wan 2.2 14B** (`fp8`, 4-step lightx2v LoRAs; Fun Camera for `--camera`) | Comfy-Org · Apache-2.0 · core nodes · LTX-2.3 22B (synced audio) via `--model ltx23` |
 | Video — `--upscale` | **RelayVSR** 2× (`relayvsr_x2_lightx2v_int8_convrot`) for Wan; LTX's spatial latent upscaler for `--model ltx23` | Comfy-Org · Apache-2.0 · core nodes since ComfyUI 0.45 |
@@ -140,8 +140,8 @@ job (`continue-on-error`). GitHub secret scanning with push protection is on for
 optional pre-commit hooks (`.pre-commit-config.yaml`) include `detect-private-key`.
 
 **Required checks** on `main`: the two pytest matrix jobs — `ubuntu-latest` and `windows-latest`,
-py3.12 (1574 tests, all run locally and on the Linux leg, which installs the `[images]` and `[print]` extras;
-1526 on Windows, which stays on `[dev]`, so the 9 Pillow-gated and 39 print-gated tests skip there and the no-Pillow
+py3.12 (1599 tests, all run locally and on the Linux leg, which installs the `[images]` and `[print]` extras;
+1536 on Windows, which stays on `[dev]`, so the 9 Pillow-gated and 54 print-gated tests skip there and the no-Pillow
 paths are proven; `[print]` would bring Pillow along through scikit-image;
 `--cov-fail-under=85`). Python 3.13 and 3.14 also run on Linux but aren't required. CI runs weekly too (Mondays
 06:00 UTC), so an upstream release that breaks the suite shows up in a week with no commits. Codecov is **not**

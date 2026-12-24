@@ -18,7 +18,7 @@ def test_replay_refuses_render_sidecar():
 def _args(**kw):
     base = dict(modality="render", brand=None, seed=7, from_="rover.glb", mode="mesh",
                 samples=96, res=[1080, 1080], turntable=False, frames=72, as_="backdrop",
-                target_tris=200000, watertight=False, solid=False, scale_mm=None, color="material",
+                target_tris=200000, watertight=False, solid=False, solid_engine="cpu", scale_mm=None, color="material",
                 formats="stl,glb", render_still=True, project_image=None,
                 blender_bin=None, timeout=None)
     base.update(kw); return argparse.Namespace(**base)
