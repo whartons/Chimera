@@ -230,7 +230,7 @@ def _clip(text, n=160):
 
 
 def _without_music_extras(text, inputs):
-    """A music prompt without the BPM and key Stable Audio 3 appends to its brief (it has no inputs for them;
+    """A music prompt without the BPM and key Stable Audio 3 and Flash append to their brief (no inputs for them;
     ACE-Step takes them as settings), so a cross-family replay compares the words the user wrote."""
     if text is None or not isinstance(inputs, dict):
         return text
@@ -290,7 +290,7 @@ def replay_drift(expect, *, model, wf, modality, mode, model_override=None, inpu
         out.append(f"model: recorded {recorded}, would now load {model}")
     pos, neg = graph_prompts(wf, modality, mode)
     then_pos = expect.get("prompt")
-    if overridden and modality == "audio" and mode == "music":   # SA3 <-> ACE-Step: BPM/key move in or out
+    if overridden and modality == "audio" and mode == "music":   # to or from ACE-Step: BPM/key move in or out
         inputs = expect.get("inputs") or {}
         pos, then_pos = _without_music_extras(pos, inputs), _without_music_extras(then_pos, inputs)
     texts = [("prompt", pos, then_pos)]

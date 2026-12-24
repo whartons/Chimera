@@ -324,13 +324,18 @@ def _prepare_audio(args, m, brand_dir, client, ap):
         ap.error(str(e))
     if args.mode == "music":
         lyrics = getattr(args, "lyrics", None)
-        if lyrics and args.duration is None and getattr(args, "expect", None) is None:
-            print(f"note: --lyrics renders {audio_filler.music_seconds(m, lyrics):g} s (ACE-Step didn't sing in a "
+        if lyrics and audio_filler.is_flash(audio_filler.resolved_model(m, "music", model)):
+            if args.duration is None and getattr(args, "expect", None) is None:
+                print(f"note: --lyrics renders up to {audio_filler.music_seconds(m, lyrics, model):g} s (the song may "
+                      "end sooner); pass --duration for a longer one", file=sys.stderr)
+        elif lyrics and args.duration is None and getattr(args, "expect", None) is None:
+            print(f"note: --lyrics renders {audio_filler.music_seconds(m, lyrics, model):g} s (ACE-Step didn't sing in a "
                   "20 s clip); pass --duration to change it", file=sys.stderr)
         elif lyrics and args.duration is not None and args.duration < audio_filler.LYRICS_SECONDS:
             print(f"warning: a {args.duration:g} s clip may come out instrumental: ACE-Step didn't sing in 20 s "
                   f"and did in {audio_filler.LYRICS_SECONDS:g} s", file=sys.stderr)
-        if lyrics and getattr(args, "expect", None) is None:
+        if (lyrics and getattr(args, "expect", None) is None
+                and not audio_filler.is_flash(audio_filler.resolved_model(m, "music", model))):
             print("note: ACE-Step sings on most seeds but not every one: if this render comes out instrumental, "
                   "try another --seed", file=sys.stderr)
         return {"mode": "music", "duration": args.duration, "bpm": args.bpm,
@@ -626,25 +631,28 @@ def main():
                           f"models/diffusion_models/); LTX default {video_filler.DEFAULT_VIDEO_UPSCALE_MODEL} "
                           "(models/latent_upscale_models/)")
     aud = sub.add_parser("audio", help="music, sound effects and video foley (Stable Audio 3 by default; "
-                                      "--model acestep sings --lyrics)"); _add_common(aud)
+                                      "--model flash sings --lyrics)",
+                         epilog=f"--model flash is ACE Music V1 Flash by {audio_filler.FLASH_CREDIT}."); _add_common(aud)
     aud.add_argument("--mode", choices=["music", "sfx", "foley"], default="music",
                      help="music: a track (Stable Audio 3); sfx: a sound effect (Stable Audio 3); foley: "
                           "synced sound for an existing video")
     aud.add_argument("--subject", required=True,
                      help="music: the sonic brief (e.g. 'logo sting'); sfx / foley: the sound to generate")
     aud.add_argument("--model", default=None,
-                     help="(music) sa3 (default) | acestep (ACE-Step 1.5, sings --lyrics), or a model file name")
+                     help="(music) sa3 (default) | flash (ACE Music V1 Flash: --lyrics, sounds best) | acestep (ACE-Step "
+                          "1.5: --lyrics, quicker), or a model file name")
     aud.add_argument("--from-video", dest="from_video", default=None,
                      help="foley source: a file in brands/<brand>/outputs|references|products/")
     aud.add_argument("--duration", type=float, default=None,
-                     help="seconds (default: music = brand audio.music_duration, at least 40 with --lyrics; sfx = "
+                     help="seconds (default: music = brand audio.music_duration, at least 40 with --lyrics, 60 on "
+                          "flash, where it is a maximum; sfx = "
                           "4, at least 1; foley = the clip)")
     aud.add_argument("--bpm", type=int, default=None, help="(music)")
     aud.add_argument("--keyscale", default=None, help="(music)")
     aud.add_argument("--lyrics", default=None,
-                     help="(music, --model acestep) words for ACE-Step to sing; section tags like [Verse 1] and "
-                          "[Chorus] on their own lines. Renders at least 40 s unless --duration says otherwise (a 20 s "
-                          "clip came out instrumental). From a file: --lyrics \"$(cat song.txt)\"")
+                     help="(music, --model flash or acestep) words to sing; section tags like [Verse 1] and "
+                          "[Chorus] on their own lines. Gets at least 40 s (flash: up to 60) unless --duration says "
+                          "otherwise (a 20 s clip came out instrumental). From a file: --lyrics \"$(cat song.txt)\"")
     aud.add_argument("--fps", type=float, default=None, help="(foley; default = source fps)")
     td = sub.add_parser("3d", help="image-to-3D mesh (TRELLIS.2, a textured GLB, by default)"); _add_common(td)
     td.add_argument("--mode", choices=["image"], default="image")

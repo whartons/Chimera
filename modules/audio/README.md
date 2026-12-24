@@ -4,8 +4,11 @@ Three modes of audio generation in a single unified CLI entry point:
 
 - **`--mode music`**: text → on-brand instrumental stinger, loop or track, output as an `.mp3` (V0).
   - **Default: Stable Audio 3 Medium**, which won the 2026-10 listening comparison by a wide margin.
-  - **`--model acestep`:** ACE-Step 1.5 XL Turbo, which sings `--lyrics` (Stable Audio 3 makes instrumentals).
-  - Both take the brand's `audio.music_tags` from `brand.yaml`.
+  - **`--model flash`:** ACE Music V1 Flash by [ACE Music](https://acemusic.ai), the better-sounding model for
+    songs with `--lyrics` (Stable Audio 3 makes instrumentals).
+  - **`--model acestep`:** ACE-Step 1.5 XL Turbo, which also sings `--lyrics`: quicker, and it keeps closer to the
+    words.
+  - All three take the brand's `audio.music_tags` from `brand.yaml`.
 - **`--mode sfx`** — Stable Audio 3's **sound-effects** mode: text → a short sound effect (stinger
   whooshes, sword rings, UI and alert sounds) → `.mp3`.
 - **`--mode foley`** — HunyuanVideo-Foley: video → synchronized SFX, muxed
@@ -17,6 +20,9 @@ Three modes of audio generation in a single unified CLI entry point:
 - [`workflow.sa3.template.json`](workflow.sa3.template.json) — the Stable Audio 3 Medium graph (music and
   sfx), built from Comfy's official template with its prompt enhancer. A copy also lives in
   [`../../workflows/templates/brand-audio-sa3.json`](../../workflows/templates/brand-audio-sa3.json).
+- [`workflow.flash.template.json`](workflow.flash.template.json) — the ACE Music V1 Flash graph, from Comfy's
+  official template. A copy also lives in
+  [`../../workflows/templates/brand-audio-flash.json`](../../workflows/templates/brand-audio-flash.json).
 - [`workflow.music.template.json`](workflow.music.template.json) — ComfyUI
   **API-format** workflow for the ACE-Step music path. A copy also lives in
   [`../../workflows/templates/brand-audio-music.json`](../../workflows/templates/brand-audio-music.json).
@@ -45,6 +51,12 @@ The brief is the brand's `audio.music_tags` plus `--subject`.
 - **Stable Audio 3** has no tempo or key inputs, so an explicit `--bpm` / `--keyscale` joins the brief
   (e.g. "…, 128 BPM, in A minor"), as free text. The brand's ACE-tuned `music_bpm` / `music_keyscale`
   defaults don't.
+- **ACE Music Flash** (`--model flash`) also has no tempo or key inputs, so an explicit `--bpm` / `--keyscale`
+  joins the brief. **Its length is a maximum**: the song can end sooner. With `--lyrics` and no `--duration` that is
+  60 s, room for about two verses and choruses (70–90 words); give longer lyrics more, up to 600 s. More room
+  doesn't make it sing more of the words: at 100 s the same songs scored about the same. It reads 4096 characters of
+  prompt and lyrics together, and Chimera refuses more, because the model would drop the end without saying so.
+  Name the voice, and the language if it isn't English, in the subject.
 - **ACE-Step** (`--model acestep`) takes the brief as `TextEncodeAceStepAudio1.5` tags, and uses BPM / key
   directly, within what that node accepts: the key must be one of its 34 (`C` to `B` with sharps and flats,
   `major` or `minor`; case and spacing are normalised, so `F# Minor` and `f#minor` send `F# minor`), the BPM
@@ -53,7 +65,7 @@ The brief is the brand's `audio.music_tags` plus `--subject`.
   their own lines; without it ACE-Step makes an instrumental. From a file: `--lyrics "$(cat song.txt)"`
   (PowerShell: `--lyrics (Get-Content song.txt -Raw)`). The sidecar records the lyrics, so a replay sings them
   again. `--lyrics` with Stable Audio 3, sfx or foley is an error.
-- **Lyrics need room, and not every seed sings.** In 2026-10 tests (by ear and by transcription), six lines
+- **ACE-Step's lyrics need room, and not every seed sings.** In 2026-10 tests (by ear and by transcription), six lines
   of lyrics never got sung in a 20 s clip and were sung in 40 s on most seeds (5–6 of 7), usually from the first
   seconds, with either tag style. Some seeds plan an instrumental anyway; a lower sampling temperature made that
   worse. So with `--lyrics` and no `--duration` Chimera renders at least 40 s (the brand's `music_duration` if
@@ -104,7 +116,7 @@ python scripts/generate.py audio \
   is an error: trim the clip or pass `--duration`.
 - Output routes to `brands/<brand>/outputs/video/<brand>_foley_<seed>.mp4` (a foley
   clip is a video, so it lands under `video/`).
-- Foley always runs HunyuanVideo-Foley: `--model sa3` or `--model acestep` (music models) is an error,
+- Foley always runs HunyuanVideo-Foley: `--model sa3`, `flash` or `acestep` (music models) is an error,
   raised before the clip is uploaded.
 - `--watermark` composites the brand logo over the **source frame batch**
   before the mux step. The SFX audio edge is untouched.
@@ -140,6 +152,18 @@ The official Comfy graph, core nodes only (ComfyUI 0.40):
 
 About 4–10 s per clip on an RTX 5090. The sidecar records your brief; the enhancer's rewrite is
 re-derived on replay.
+
+### Music — ACE Music V1 Flash (`--model flash`)
+
+The official Comfy graph, core nodes only (ComfyUI 0.49 or newer):
+
+1. **`CheckpointLoaderSimple`** loads the one file, which holds the language model, the audio model and the VAE.
+2. **`AceMusicFlashGenerateABC`** writes a plan (tempo, key, metre) and an ABC score from the brief and lyrics.
+3. **`TextEncodeAceMusicFlash`** turns brief, lyrics, plan and score into the song's codes, and returns its real
+   length for **`EmptyAceMusicFlashLatentAudio`**.
+4. **`KSampler`:** 15 steps, `ab3`, CFG 1 → `VAEDecodeAudio` → `SaveAudioAdvanced` (mp3 V0).
+
+Every stage uses the render seed, so a `replay` gives the same song.
 
 ### Music — ACE-Step 1.5 XL Turbo (`--model acestep`, 8-step turbo)
 
@@ -189,6 +213,7 @@ The graph uses:
 | Mode | Approximate VRAM | Notes |
 |------|-----------------|-------|
 | Music / sfx (Stable Audio 3 Medium) | ~14 GB of weights (8.6 GB model + 1.1 GB T5Gemma + 4.2 GB Qwen3.5-2B enhancer) | `--free-before` default ON |
+| Music (ACE Music Flash) | ~7 GB of weights | `--free-before` default ON |
 | Music (ACE-Step Turbo) | ~12–14 GB | `--free-before` default ON |
 | Foley (HunyuanVideo-Foley) | ~12–16 GB peak | `force_offload` default ON; offloads between passes |
 
@@ -197,7 +222,7 @@ before queueing, so resident image or video models don't crowd the audio graph.
 
 **Smaller cards:** these figures were measured on a 32 GB card. With less memory ComfyUI loads the pieces in
 turn and offloads what doesn't fit to system RAM, so the graphs still run, more slowly (not measured here).
-ACE-Step needs about the same as Stable Audio 3, and no lighter music model is wired into Chimera yet.
+ACE-Step needs about the same as Stable Audio 3; ACE Music Flash is the lightest, at ~7 GB of weights.
 
 ## Watermark
 
@@ -254,6 +279,7 @@ require no additional node pack. No external network calls during inference.
 
 - **Stable Audio 3 (music / sfx):** a 12 s track in ~10 s, a 4 s sound effect in ~4 s, including the
   prompt enhancer (2026-10 live runs).
+- **ACE Music Flash:** a 60 s song in ~17–28 s, an 8 s or 30 s instrumental in ~16 s (2026-12 live runs).
 - **ACE-Step (8-step turbo):** an 8-second stinger generates in a few seconds on
   the 5090 after model load. First session is slower (model load).
 - **Foley (50-step euler):** generation time scales with clip length and

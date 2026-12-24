@@ -6,6 +6,20 @@ All notable changes to Chimera are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-24
+
+### Added
+- **Songs with lyrics on ACE Music V1 Flash: `audio --model flash --lyrics "…"`.** It sounded clearly better than
+  ACE-Step in a three-song comparison, though it sang slightly fewer of the words (83% against 93%) and takes
+  ~17–28 s instead of ~5 s. `--duration` is a maximum (60 s by default with lyrics, up to 600). One 6.9 GB file from
+  `Comfy-Org/ACE-Music-V1-Flash`; needs ComfyUI 0.49 or newer. A brand can pin it with `audio.music_model: flash`. The model
+  is by [ACE Music](https://acemusic.ai), and its license asks tools that offer it to say so. Stable Audio 3 stays
+  the default for instrumentals, and `--model acestep` stays.
+
+### Changed
+- **ComfyUI-LTXVideo `220e1d4` → `ced6bad` (1.1.1), re-audited.** No new dependencies, and the nodes Chimera uses are
+  unchanged: the same seeds give the same clips and audio.
+
 ## [0.6.6] - 2026-12-24
 
 Two additions from the December model comparison.

@@ -102,7 +102,7 @@ def test_lyrics_reach_ace_step_and_nothing_else():
     assert find_node_by_title(wf, "brand:tags")[1]["inputs"]["lyrics"] == "[verse]\nsteel and fire"
     plain = build(ROOT, m, positive="anthem", negative="", seed=3, mode="music", model="acestep")
     assert find_node_by_title(plain, "brand:tags")[1]["inputs"]["lyrics"] == ""
-    with pytest.raises(ValueError, match="add --model acestep"):
+    with pytest.raises(ValueError, match="add --model flash"):
         check_options(m, "music", lyrics="la la")                # Stable Audio 3 doesn't sing
     with pytest.raises(ValueError, match="no vocals"):
         check_options(m, "sfx", lyrics="la la")

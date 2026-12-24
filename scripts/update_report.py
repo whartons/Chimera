@@ -23,7 +23,7 @@ import urllib.request
 
 # Source of truth for the pins is docs/STACK.md — keep this table in sync (see CLAUDE.md docs rule).
 GIT_PACKS = [
-    ("ComfyUI-LTXVideo", "Lightricks", "ComfyUI-LTXVideo", "220e1d4"),
+    ("ComfyUI-LTXVideo", "Lightricks", "ComfyUI-LTXVideo", "ced6bad"),
     ("ComfyUI-HunyuanVideo-Foley", "phazei", "ComfyUI-HunyuanVideo-Foley", "afd2960"),
     ("ComfyUI_IPAdapter_plus", "cubiq", "ComfyUI_IPAdapter_plus", "a0f451a"),
     ("freecad-mcp (FreeCAD MCP)", "neka-nat", "freecad-mcp", "987dfb4"),
