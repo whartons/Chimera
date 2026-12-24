@@ -91,7 +91,7 @@ With neither `--watermark` nor `--no-watermark`, the brand's `watermark.enabled_
 `--no-watermark` leaves the logo off one render of a brand that stamps by default. A render with nothing to
 stamp (`image --mode logo`, a mesh, a music or sfx track) prints a note instead of ignoring `--watermark`.
 
-**Headless Blender + FreeCAD** (needs Blender ≥ 5.1 / FreeCAD ≥ 1.1.4 on PATH; no ComfyUI, except
+**Headless Blender + FreeCAD** (needs Blender ≥ 5.1 / FreeCAD ≥ 1.1.4, 26.3+ on Windows on PATH; no ComfyUI, except
 `finalize-texture --auto-repaint`, which paints its views through ComfyUI + the IPAdapter node pack):
 
 ```bash
@@ -128,7 +128,7 @@ roles itself, and no `CHIMERA_*` keys are read.
 | **Reproducible** | every render writes a provenance sidecar; `chimera replay` re-runs it on the recorded model and stops if anything changed since | [below](#-reproducibility--replay) |
 | **Preflight & updates** | `chimera doctor` / `update-check` / `free` (clears GPU memory); a weekly issue flags packs behind upstream, security advisories and outdated host apps; monthly and quarterly checklists | [MAINTENANCE.md](docs/MAINTENANCE.md) · [UPDATING.md](docs/UPDATING.md) |
 | **Blackwell tuning** | cu130 FP4 kernels + SageAttention + NVFP4 — **2.7× measured** on a 5090 | [BLACKWELL-TUNING.md](docs/BLACKWELL-TUNING.md) |
-| **Tested, GPU-free** | **1571 unit tests** (mocked ComfyUI), ruff, cross-platform CI (Linux + Windows) | [STACK.md](docs/STACK.md) |
+| **Tested, GPU-free** | **1574 unit tests** (mocked ComfyUI), ruff, cross-platform CI (Linux + Windows) | [STACK.md](docs/STACK.md) |
 
 ## 🧩 Modules
 | Module | What it does | Status |

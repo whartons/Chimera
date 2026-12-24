@@ -349,3 +349,23 @@ def test_a_timeout_whose_cancel_fails_still_says_it_timed_out(monkeypatch):
 def test_a_wait_that_finishes_cancels_nothing(monkeypatch):
     posts = _route_posts(monkeypatch, _history_after(3), lambda: _STUCK)
     assert comfy.ComfyClient().wait("abc") == _DONE and posts == []
+
+
+@pytest.mark.parametrize("base", ["http://h:1", "http://h:1/", "http://h:1/api"])
+def test_every_request_uses_the_api_prefix(monkeypatch, tmp_path, base):
+    """ComfyUI 0.50 warns that its unprefixed routes will be removed; no request may go to one."""
+    urls = []
+
+    def fake_urlopen(req, timeout=None):
+        urls.append(req if isinstance(req, str) else req.full_url)
+        return FakeResp(json.dumps({"prompt_id": "abc", "name": "a.png"}).encode())
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    image = tmp_path / "a.png"
+    image.write_bytes(b"x")
+    c = comfy.ComfyClient(base)
+    c.queue_prompt({}), c.upload_image(image), c.free(), c.system_stats(), c.object_info(), c.cancel("abc")
+    c.output_files_by_node("abc")
+    assert [u.removeprefix("http://h:1") for u in urls] == [
+        "/api/prompt", "/api/upload/image", "/api/free", "/api/system_stats", "/api/object_info",
+        "/api/queue", "/api/interrupt", "/api/history/abc"]

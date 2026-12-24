@@ -6,6 +6,26 @@ All notable changes to Chimera are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-24
+
+The December update window: ComfyUI 0.50.0, Blender 5.2.6 LTS and FreeCAD 26.3 are the new reference builds, each
+retested against the same seeds and jobs on the old one.
+
+### Security
+- **FreeCAD 26.3 is the recommended version on Windows.** It fixes
+  [GHSA-2mfq-2h69-c873](https://github.com/FreeCAD/FreeCAD/security/advisories/GHSA-2mfq-2h69-c873) (high, DLL
+  search path), which 1.1.4 still has. `cad` gives the same primitives, conversions and script results on both.
+  FreeCAD 26.3's own IGES import is broken, so convert `.iges`/`.igs` sources on 1.1.4 for now.
+
+### Changed
+- **freecad-mcp `ec8abf2` → `987dfb4` (v0.1.34), re-audited.** Six new tools; the three that write spatial
+  comments into a document ask for approval like the other write tools. The server and the FreeCAD addon must be
+  updated together, and FreeCAD 26.3 has its own data folder (`v26-3`), so copy the addon there.
+- **ComfyUI 0.50.0 is the reference build.** Audio is identical to 0.45.2, and images match closely. A 3D seed from
+  an earlier build gives a different mesh, because ComfyUI corrected its background removal.
+- **ComfyUI is called through its `/api` routes.** ComfyUI 0.50 warns that the bare ones (`/prompt`, `/queue`,
+  `/history`…) will be removed. A `--comfy-url` that already ends in `/api` works too.
+
 ## [0.6.4] - 2026-11-12
 
 The memory-guard release. A job that won't fit in this machine's memory is refused before it starts, instead of

@@ -279,7 +279,7 @@ python scripts/generate.py image --mode relight \
     the fp8 model). It was ~68 GB with the bf16 encoder before 2026-11-12. On a 32 GB machine, or beside other
     heavy work, the memory guard refuses it, so use Qwen there.
 - **Live-validated on ComfyUI 0.26.2** (sunset and moonlight relights both held the source's exact
-  composition while transforming the lighting) and the Qwen edit on 0.45.2.
+  composition while transforming the lighting) and the Qwen edit on 0.45.2; both re-checked on 0.50.0.
 
 **How it works (and why not img2img):** `LoadImage(source) → VAEEncode → latent`, fed into
 `ReferenceLatent(conditioning, latent)` so it rides the *positive* conditioning, then a full-denoise

@@ -12,7 +12,7 @@ use** — the package keeps a deliberately tiny runtime footprint (the heavy lif
 ```mermaid
 flowchart TD
     subgraph host["Host stack — RTX 5090 · CUDA cu130 · torch 2.10 · SageAttention"]
-        comfy["ComfyUI 0.45.2 (engine + models)"]
+        comfy["ComfyUI 0.50.0 (engine + models)"]
         packs["pinned node packs: LTXVideo · Foley · IPAdapter"]
         comfy --- packs
     end
@@ -35,13 +35,13 @@ flowchart TD
 ---
 
 ## 1 · Language & Python packages
-The `chimera` package (**v0.6.4**, MIT) is pure Python with one required runtime dependency.
+The `chimera` package (**v0.6.5**, MIT) is pure Python with one required runtime dependency.
 
 | Package | Version | Scope | Used for |
 |---------|---------|-------|----------|
 | **Python** | `>=3.12` | runtime | everything |
 | **pyyaml** | `>=6` | runtime (required) | parse `brand.yaml` manifests |
-| **pytest** | `>=8` | dev | the GPU-free test suite (1571 tests) |
+| **pytest** | `>=8` | dev | the GPU-free test suite (1574 tests) |
 | **ruff** | `>=0.17.1,<0.18` | dev | lint — correctness + likely-bug + modern-syntax (`select=["F", "B", "UP"]`); one minor, the same as the pre-commit hook, so a new ruff can't break CI unannounced |
 | **pytest-cov** | `>=5` | dev | coverage gate (`--cov-fail-under=85`) |
 | **pillow** | `>=12.3` (12.2 has 6 PYSEC advisories) | optional `[images]` | non-PNG logo sizing (`generate._image_size`) — graceful PNG-header fallback if absent; **required by the mesh3d and cad agent loops**, whose judged contact sheet it builds (`auto_generate.py` refuses `--pipeline mesh3d\|cad` without it) |
@@ -54,7 +54,7 @@ except that the mesh3d and cad loops need `[images]` (`[print]` also brings Pill
 ## 2 · ComfyUI runtime
 | Component | Version | Notes |
 |-----------|---------|-------|
-| **ComfyUI** (Desktop) | **0.45.2** (reference, Comfy Desktop 1.1.9; smoke-validated 2026-11-12, every output checked as created by the run: Qwen-Image txt2img · Qwen and FLUX.2 relight · Stable Audio 3 music · ACE-Step lyrics · TRELLIS.2 3D · render · cad · Wan 2.2 i2v + RelayVSR `--upscale` · LTX-2.3 with STG and synced audio on the pack's own fix · the image agent loop on the local Qwen 3.8 27B judge; earlier: 0.40.0 on 2026-10-14/15 for the v0.6.0 defaults, foley, camera moves, finalize-texture and the mesh3d/cad loops) · **≥0.40** for the default models (their nodes are core in 0.40) · **≥0.45** for Wan `--upscale` (RelayVSR's nodes) · **≥0.24.x** runs the earlier models via `--model` | the generation engine (**GPL-3.0**; run as a separate process over HTTP, not vendored). ≥0.24.x is the floor because the agent verdict-capture uses the **core** node `SaveImageTextDataSetToFolder` (added in 0.24.x). CUDA 12.8+ is the floor to drive Blackwell at all. |
+| **ComfyUI** (Desktop) | **0.50.0** (reference, Comfy Desktop 1.4.0; smoke-validated 2026-12-24 against the same seeds on 0.45.2: Qwen-Image txt2img + SeedVR2 `--upscale` · Qwen and FLUX.2 relight · Stable Audio 3 music and sfx · ACE-Step lyrics · foley · TRELLIS.2 3D · render · cad · Wan 2.2 i2v + RelayVSR `--upscale` · LTX-2.3 with synced audio, twice in one session · the image agent loop on the local Qwen 3.8 27B judge; 3D seeds from before 0.50 give a different mesh, because ComfyUI corrected its background removal; earlier: 0.45.2 on 2026-11-12; 0.40.0 on 2026-10-14/15 for the v0.6.0 defaults, foley, camera moves, finalize-texture and the mesh3d/cad loops) · **≥0.40** for the default models (their nodes are core in 0.40) · **≥0.45** for Wan `--upscale` (RelayVSR's nodes) · **≥0.24.x** runs the earlier models via `--model` | the generation engine (**GPL-3.0**; run as a separate process over HTTP, not vendored). ≥0.24.x is the floor because the agent verdict-capture uses the **core** node `SaveImageTextDataSetToFolder` (added in 0.24.x). CUDA 12.8+ is the floor to drive Blackwell at all. |
 
 ## 3 · Third-party ComfyUI node packs (pinned + security-audited)
 Every pack is **pinned by commit** (never `@latest`) and read-through audited before adoption; a
@@ -80,7 +80,7 @@ scheduled job re-scans upstream and the pin only advances after a clean result.
 |--------|---------|---------|-----------|------------------|
 | **comfyui-mcp** | npm `comfyui-mcp` (`artokun`) | **0.18.0** | stdio, **loopback only** (127.0.0.1) | MIT; audited not-malicious. Real controls: per-tool **approval gates** on the code-exec, install/download/config-changing, process-control and destructive tools (`.claude/settings.json`) + loopback-only binding + env-gating of the optional cloud/tunnel/Claude-Agent-SDK features (they stay inert unless explicitly enabled); benign `postinstall` (copies a settings template). `.mcp.json` sets **`NPM_CONFIG_INCLUDE=optional`** (replacing `NPM_CONFIG_OMIT=optional`, which on node ≥ 24 stripped `sharp`'s required native binary `@img/sharp-*` and crashed the server); the optional cloud/tunnel/agent deps install but stay inert, though installing the optional `cloudflared` package runs its postinstall, which downloads the latest `cloudflared` binary from GitHub with no checksum. The version pin fixes the server's own code: it ships no lockfile, so its npm dependencies resolve within their caret ranges at install time. Pinned + re-audited on bump; **0.20.x–0.50.x held** (issues #38/#41/#44/#49) — 0.20.9 has a broken upstream import (`@stable-canvas/comfyui-client/dist/main.modern.mjs`, absent from client `1.5.9`); 0.24.5+ adds **default-on startup self-update** (phones `registry.npmjs.org`, can `npm i @latest` on global/local installs) and **panel auto-install** (mutates the ComfyUI install from an unpinned "nightly" channel), 0.48.x layers a large multi-provider agent/network surface on top, and 0.50.x makes `npx` installs auto-update-ELIGIBLE (our exact launch mode). `.mcp.json` sets the opt-outs `COMFYUI_MCP_AUTOUPDATE=0` + `COMFYUI_MCP_PANEL_AUTOINSTALL=0` as defense-in-depth (inert on 0.18.0; they neutralize both behaviors if the pin ever drifts). See `modules/agent/README.md`. |
 | **blender_mcp** | Gitea `lab/blender_mcp` (Blender Foundation) | **v1.0.2 +3** (`dbbf836a`) | stdio → TCP, **loopback** (127.0.0.1:9876) | GPL-3.0-or-later; first-party, **zero telemetry** (deps `docutils`/`mcp[cli]`/`pyyaml`), from-source audited. Tier-1/2 code-exec & path tools gated; launched from the pinned Gitea commit via `uvx --with "mcp[cli]~=1.12" --from "git+…#subdirectory=mcp"` (the `--with` pins the MCP SDK to 1.x — upstream imports the SDK-1.x `mcp.server.fastmcp` path and does not bound the dep) (server pkg is in the repo's `mcp/` subdir; **never** the bare `uvx blender-mcp`); never `-t http`. The commit pin fixes the server's code; its Python deps resolve when `uvx` installs it. **Gitea, not GitHub.** |
-| **freecad-mcp** | GitHub `neka-nat/freecad-mcp` (server + addon) | **`ec8abf2`** (v0.1.30) | stdio → XML-RPC, **loopback** (127.0.0.1:9875) | MIT; no telemetry (deps `mcp[cli]>=1.28.1,<3`/`validators` + floors `anyio>=4.14.2`/`certifi>=2026.10.19`/`pyjwt>=2.15.0`, resolved when `uvx` installs it; the commit pin fixes only the server's code), from-source audited. Tier-1/2 tools gated; keep "Remote Connections" OFF. **v0.1.25+ is the security floor** ([GHSA-v4pw-r6h3-v75q](https://github.com/neka-nat/freecad-mcp/security/advisories/GHSA-v4pw-r6h3-v75q), HIGH: web pages could run Python in FreeCAD via the RPC server; fixed by refusing browser-originated requests). Pinned by commit; re-audited on bump (last: `78bf023 → ec8abf2`, 32 commits, fixes only — per-thread `execute_code` stdout capture, XML-safe replies, transactional `create_object`, the headless worker's stdin closed; same 17 tools, no new egress; re-copy the addon. Before that `3745ff9 → 78bf023`, 83 commits — the GHSA fix, `insert_part_from_library` path confinement, `execute_code` namespace isolation, optional auth token (`FREECAD_MCP_TOKEN`), server↔addon version handshake, threaded RPC; NEW tools `execute_code_headless` (Tier 1, gated) + `get_async_status` (read-only); no new network egress; re-copy the whole addon dir, incl. `package.xml`, into FreeCAD `Mod/`). Host: **FreeCAD 1.1.4+** (earlier releases have HIGH crafted-`.FCStd` advisories). |
+| **freecad-mcp** | GitHub `neka-nat/freecad-mcp` (server + addon) | **`987dfb4`** (v0.1.34) | stdio → XML-RPC, **loopback** (127.0.0.1:9875) | MIT; no telemetry (deps `mcp[cli]>=1.28.1,<3`/`pydantic`/`validators` + floors `anyio>=4.14.2`/`certifi>=2026.10.19`/`pyjwt>=2.15.0`, resolved when `uvx` installs it; the commit pin fixes only the server's code), from-source audited. Tier-1/2 tools gated; keep "Remote Connections" OFF. **v0.1.25+ is the security floor** ([GHSA-v4pw-r6h3-v75q](https://github.com/neka-nat/freecad-mcp/security/advisories/GHSA-v4pw-r6h3-v75q), HIGH: web pages could run Python in FreeCAD via the RPC server; fixed by refusing browser-originated requests). Pinned by commit; re-audited on bump (last: `ec8abf2 → 987dfb4`, 59 commits, 2026-12-24 — six new tools, the three that write spatial comments gated; HTTP/SSE transports and a restricted mode, both off by default; no new egress in the default stdio mode; re-copy the addon. Before that `78bf023 → ec8abf2`, 32 commits, fixes only — per-thread `execute_code` stdout capture, XML-safe replies, transactional `create_object`, the headless worker's stdin closed; same 17 tools, no new egress; re-copy the addon. Before that `3745ff9 → 78bf023`, 83 commits — the GHSA fix, `insert_part_from_library` path confinement, `execute_code` namespace isolation, optional auth token (`FREECAD_MCP_TOKEN`), server↔addon version handshake, threaded RPC; NEW tools `execute_code_headless` (Tier 1, gated) + `get_async_status` (read-only); no new network egress; re-copy the whole addon dir, incl. `package.xml`, into FreeCAD `Mod/`). Host: **FreeCAD 1.1.4+**, **26.3+ on Windows** (earlier releases have HIGH advisories). |
 
 > **Gitea exception:** `blender_mcp` lives on Blender's Gitea (`projects.blender.org`), not GitHub —
 > Dependabot and the GitHub-compare path in `scripts/update_report.py` can't reach it, so its weekly
@@ -102,7 +102,7 @@ scheduled job re-scans upstream and the pin only advances after a clean result.
 > `workflows/templates/freecad/`) to author parametric primitives (box/cylinder/cone/sphere/tube), convert
 > CAD/mesh files, and **`--mode script`** (headless exec of an agent-authored FreeCAD `.py` for generative
 > CAD self-correction) → STEP/STL/OBJ.
-> Also a normal CLI subprocess, no per-call approval. Requires FreeCAD ≥ 1.1.4 (`FreeCADCmd`) on PATH,
+> Also a normal CLI subprocess, no per-call approval. Requires FreeCAD ≥ 1.1.4, 26.3+ on Windows (`FreeCADCmd`), on PATH,
 > `$FREECAD_BIN`, or the default install; CI mocks the subprocess (GPU-free). glTF export is GUI-only
 > (use STL for the Blender bridge). The CAD self-correction loop runs both assistant-driven (`--mode
 > script`) and **fully autonomous** (`auto_generate.py --pipeline cad` — a provider-agnostic LLM writes +
@@ -140,8 +140,8 @@ job (`continue-on-error`). GitHub secret scanning with push protection is on for
 optional pre-commit hooks (`.pre-commit-config.yaml`) include `detect-private-key`.
 
 **Required checks** on `main`: the two pytest matrix jobs — `ubuntu-latest` and `windows-latest`,
-py3.12 (1571 tests, all run locally and on the Linux leg, which installs the `[images]` and `[print]` extras;
-1523 on Windows, which stays on `[dev]`, so the 9 Pillow-gated and 39 print-gated tests skip there and the no-Pillow
+py3.12 (1574 tests, all run locally and on the Linux leg, which installs the `[images]` and `[print]` extras;
+1526 on Windows, which stays on `[dev]`, so the 9 Pillow-gated and 39 print-gated tests skip there and the no-Pillow
 paths are proven; `[print]` would bring Pillow along through scikit-image;
 `--cov-fail-under=85`). Python 3.13 and 3.14 also run on Linux but aren't required. CI runs weekly too (Mondays
 06:00 UTC), so an upstream release that breaks the suite shows up in a week with no commits. Codecov is **not**
@@ -158,8 +158,8 @@ routine around all of this is in [`MAINTENANCE.md`](MAINTENANCE.md).
 | Attention | SageAttention |
 | Quantization | comfy-kitchen FP4 (NVFP4) path — the headline ~2.7× win |
 | Ollama | 0.40.5 (the agent loops' local models) |
-| FreeCAD | 1.1.4 (headless `cad`; on Windows, releases before 26.3.0 carry the DLL search-path advisory [GHSA-2mfq-2h69-c873](https://github.com/FreeCAD/FreeCAD/security/advisories/GHSA-2mfq-2h69-c873), high, and 26.3.0 wasn't released as of 2026-10-16) |
-| Blender | 5.2.2 LTS (headless `render`, ≥ 5.1; supported until 2028-07) |
+| FreeCAD | 26.3 (headless `cad`; Python 3.13, OpenCASCADE 8. 1.1.4 still works, but on Windows releases before 26.3 carry the DLL search-path advisory [GHSA-2mfq-2h69-c873](https://github.com/FreeCAD/FreeCAD/security/advisories/GHSA-2mfq-2h69-c873), high. IGES import is broken upstream in 26.3) |
+| Blender | 5.2.6 LTS (headless `render`, ≥ 5.1; supported until 2028-07) |
 | Node.js | 24 LTS (`npx` runs the comfyui-mcp bridge) |
 | Python | 3.12 (CI's required checks; 3.13 and 3.14 run too) |
 

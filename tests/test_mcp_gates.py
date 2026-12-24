@@ -12,6 +12,9 @@ REQUIRED_GATED = {
     "mcp__freecad__create_object",
     "mcp__freecad__edit_object",
     "mcp__freecad__delete_object",
+    "mcp__freecad__create_spatial_comment",   # v0.1.34: these three write to the open document
+    "mcp__freecad__propose_spatial_comment_resolution",
+    "mcp__freecad__delete_spatial_comment",
 }
 
 

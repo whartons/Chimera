@@ -22,7 +22,7 @@
     },
     "freecad": {
       "command": "cmd",
-      "args": ["/c", "uvx", "--from", "git+https://github.com/neka-nat/freecad-mcp@ec8abf21fb9e9ed4bbcbba497515e088423ad251", "freecad-mcp", "--host", "127.0.0.1"],
+      "args": ["/c", "uvx", "--from", "git+https://github.com/neka-nat/freecad-mcp@987dfb4b929535db18e69bd5b714b905e94e9af4", "freecad-mcp", "--host", "127.0.0.1"],
       "timeout": 600000
     }
   }
