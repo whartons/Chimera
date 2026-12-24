@@ -67,7 +67,7 @@ scheduled job re-scans upstream and the pin only advances after a clean result.
 | **ComfyUI_IPAdapter_plus** | `cubiq/ComfyUI_IPAdapter_plus` | `a0f451a` | Phase-4b auto-repaint (SDXL depth-CN + IPAdapter view generation) | safe-with-precautions — clean deps (torch/comfy/PIL/einops), no net/telemetry/exec; only the niche `IPAdapterEmbeds` loader does `torch.load` (don't feed it untrusted `.ipadpt`) |
 
 > Core-native (no pack needed): the defaults **Qwen-Image-2.1**, **SeedVR2**, **Wan 2.2** (incl. Fun
-> Camera), **Stable Audio 3** and **TRELLIS.2 / Pixal3D**, the earlier **Z-Image**, **ACE-Step 1.5** and
+> Camera), **Stable Audio 3** and **TRELLIS.2 / Pixal3D**, **ACE Music V1 Flash**, the earlier **Z-Image**, **ACE-Step 1.5** and
 > **Hunyuan3D 2.1**, and the agent verdict-capture node all ship in ComfyUI core — only the three packs
 > above are third-party.
 >
