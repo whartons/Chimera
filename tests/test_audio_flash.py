@@ -96,6 +96,7 @@ def test_the_licence_credit_is_in_the_help_the_docs_and_the_readme(monkeypatch, 
     monkeypatch.setattr("sys.argv", ["generate.py", "audio", "--help"])
     with pytest.raises(SystemExit):
         generate.main()
-    assert "ACE Music" in (out := capsys.readouterr().out) and "https://acemusic.ai" in out
+    assert capsys.readouterr().out.splitlines()[-1] == f"--model flash is ACE Music V1 Flash by {audio.FLASH_CREDIT}."
+    assert audio.FLASH_CREDIT == "ACE Music (https://acemusic.ai)"
     for doc in ("README.md", "modules/audio/README.md"):
         assert "[ACE Music](https://acemusic.ai)" in (ROOT / doc).read_text(encoding="utf-8"), doc
