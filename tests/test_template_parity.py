@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # (test_every_module_template_is_guarded enforces it). The 4 canonical templates without a module
 # mirror — agent-vlm-judge, brand-txt2img, brand-logo-overlay, brand-product-mockup — are out of scope.
 PAIRS = [
+    ("modules/audio/workflow.flash.template.json",                "workflows/templates/brand-audio-flash.json"),
     ("modules/image/workflow.qwen-image-txt2img.template.json",  "workflows/templates/brand-qwen-image-txt2img.json"),
     ("modules/image/workflow.qwen-image-logo-overlay.template.json",
      "workflows/templates/brand-qwen-image-logo-overlay.json"),

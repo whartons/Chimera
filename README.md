@@ -67,7 +67,7 @@ chimera free                # clear GPU memory: unload Ollama's models (waiting 
 chimera image --subject "an armored rover"               # Qwen-Image-2.1 txt2img (--model ming_image…/z_image…/flux2… to switch)
 chimera image --subject "a chrome emblem" --upscale      # + 4× SeedVR2 upscale
 chimera video --from-image start.png --subject "rolls forward, dust"   # Wan 2.2 image→video (--camera static|pan-left|…; --model ltx23 for synced audio)
-chimera audio --mode music --subject "logo sting"        # text→stinger (Stable Audio 3; --model acestep --lyrics "…" sings)
+chimera audio --mode music --subject "logo sting"        # text→stinger (Stable Audio 3; --model flash --lyrics "…" sings)
 chimera audio --mode sfx --subject "a sword unsheathing"  # text→sound effect
 chimera 3d    --from-image rover.png --format stl         # image→mesh (glb|stl|obj; the STL is Z-up, as slicers expect)
 ```
@@ -128,7 +128,7 @@ roles itself, and no `CHIMERA_*` keys are read.
 | **Reproducible** | every render writes a provenance sidecar; `chimera replay` re-runs it on the recorded model and stops if anything changed since | [below](#-reproducibility--replay) |
 | **Preflight & updates** | `chimera doctor` / `update-check` / `free` (clears GPU memory); a weekly issue flags packs behind upstream, security advisories and outdated host apps; monthly and quarterly checklists | [MAINTENANCE.md](docs/MAINTENANCE.md) · [UPDATING.md](docs/UPDATING.md) |
 | **Blackwell tuning** | cu130 FP4 kernels + SageAttention + NVFP4 — **2.7× measured** on a 5090 | [BLACKWELL-TUNING.md](docs/BLACKWELL-TUNING.md) |
-| **Tested, GPU-free** | **1599 unit tests** (mocked ComfyUI), ruff, cross-platform CI (Linux + Windows) | [STACK.md](docs/STACK.md) |
+| **Tested, GPU-free** | **1609 unit tests** (mocked ComfyUI), ruff, cross-platform CI (Linux + Windows) | [STACK.md](docs/STACK.md) |
 
 ## 🧩 Modules
 | Module | What it does | Status |
@@ -137,7 +137,7 @@ roles itself, and no `CHIMERA_*` keys are read.
 | [`agent`](modules/agent/) | MCP bridge + security model — drive ComfyUI from an assistant | ✅ |
 | [`image`](modules/image/) | Qwen-Image-2.1 (default) · Ming-Image · Z-Image · FLUX.2 — txt2img / logo / product edit / relight · `--upscale` | ✅ |
 | [`video`](modules/video/) | Wan 2.2 image-to-video (default) + Fun Camera moves (`--camera`) + RelayVSR 2× `--upscale` · LTX-2.3 with native synced audio (`--model ltx23`) | ✅ |
-| [`audio`](modules/audio/) | Stable Audio 3 (music + sound effects) · ACE-Step (`--model acestep`, sings `--lyrics`) · HunyuanVideo-Foley (video → SFX) | ✅ |
+| [`audio`](modules/audio/) | Stable Audio 3 (music + sound effects) · songs with `--lyrics`: ACE Music V1 Flash (`--model flash`, by [ACE Music](https://acemusic.ai)) or ACE-Step (`--model acestep`) · HunyuanVideo-Foley (video → SFX) | ✅ |
 | [`threed`](modules/threed/) | TRELLIS.2 (default, textured PBR) · Pixal3D · Hunyuan3D 2.1 (shape only) — image → mesh (GLB / STL / OBJ) | ✅ |
 | [`blender`](modules/blender/) | MCP bridge (live GUI); `generate.py render` (headless mesh render, ComfyUI→scene, finish/figurine, `--solid` printable STL); `finalize-texture` (all-around bake) | ✅ |
 | [`cad`](modules/cad/) | MCP bridge (live GUI); `generate.py cad` (parametric primitives, CAD/mesh convert, agent-authored scripts) → STEP/STL/OBJ | ✅ |
@@ -289,6 +289,7 @@ high: on a smaller card, take the route in the last column (the agent loop picks
 | video | Wan 2.2 14B (fp8) | two ~13–14 GB experts run in turn + a ~6 GB text encoder; ~84–89% of a 24 GB card at 640² (official template) | ComfyUI's offloading and a smaller `--width`/`--height`; not `--model ltx23` (~28–32 GB) |
 | video `--upscale` | RelayVSR 2× (int8) | ~5 GB of weights, after the Wan models are done | ComfyUI's offloading |
 | music / sfx | Stable Audio 3 Medium | ~14 GB of weights | ComfyUI's offloading |
+| songs with `--lyrics` | your pick: `--model flash` or `--model acestep` | Flash ~7 GB of weights; ACE-Step ~19 GB | Flash is the lighter one |
 | foley | HunyuanVideo-Foley (fp8) | ~12–16 GB peak | it already offloads between passes (`force_offload`, on by default) |
 | 3D | TRELLIS.2 (int8) | ~8 GB of weights, 12–15 GB at its busiest: a 16–24 GB card is enough | `--model hunyuan21` (shape only, ~8–10 GB peak) with a lower `--octree`, or ComfyUI's offloading |
 | agent loop | Qwen 3.8 27B for every role (32 GB+ cards) | 16.5 GB as the judge (a q4_0 cache at a 32k context) | automatic: a Qwen3-VL 8B judge on 12–24 GB (6.6 GB at 32k; Ollama gives it up to its full 256k, 16 GB, when the card has room), 4B under 12 GB (4.4 GB at 32k); sizes with `OLLAMA_KV_CACHE_TYPE=q4_0`, see [SETUP](docs/SETUP.md#local-models-for-the-self-correction-loops); CAD code-gen stays the 27B, partly on the CPU (`--llm-tier` to choose) |

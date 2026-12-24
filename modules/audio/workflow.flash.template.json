@@ -1,0 +1,12 @@
+{
+  "1":  {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"}, "_meta": {"title": "brand:ckpt"}},
+  "2":  {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "PLACEHOLDER_BRIEF"}, "_meta": {"title": "brand:prompt"}},
+  "3":  {"class_type": "PrimitiveStringMultiline", "inputs": {"value": ""}, "_meta": {"title": "brand:lyrics"}},
+  "4":  {"class_type": "AceMusicFlashGenerateABC", "inputs": {"clip": ["1", 1], "caption": ["2", 0], "lyrics": ["3", 0], "duration": 60.0, "seed": 0, "max_abc_tokens": 8192, "plan_mode": "generate"}, "_meta": {"title": "brand:score"}},
+  "5":  {"class_type": "TextEncodeAceMusicFlash", "inputs": {"clip": ["1", 1], "caption": ["2", 0], "lyrics": ["3", 0], "duration": 60.0, "seed": 0, "use_abc": false, "plan_mode": "use supplied plan", "plan_mode.plan": ["4", 1], "abc": ["4", 0]}, "_meta": {"title": "brand:encode"}},
+  "6":  {"class_type": "EmptyAceMusicFlashLatentAudio", "inputs": {"seconds": ["5", 1], "batch_size": 1}, "_meta": {"title": "brand:latent"}},
+  "7":  {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["5", 0]}},
+  "8":  {"class_type": "KSampler", "inputs": {"seed": 0, "steps": 15, "cfg": 1.0, "sampler_name": "ab3", "scheduler": "simple", "denoise": 1.0, "model": ["1", 0], "positive": ["5", 0], "negative": ["7", 0], "latent_image": ["6", 0]}, "_meta": {"title": "brand:sampler"}},
+  "9":  {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["8", 0], "vae": ["1", 2]}, "_meta": {"title": "brand:decode"}},
+  "10": {"class_type": "SaveAudioAdvanced", "inputs": {"audio": ["9", 0], "filename_prefix": "audio/brand_music", "format": "mp3", "format.quality": "V0"}, "_meta": {"title": "brand:save"}}
+}

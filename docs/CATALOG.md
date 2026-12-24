@@ -185,9 +185,9 @@ audio.
 **Synced-audio option (`--model ltx23`): LTX-2.3 22B**
 
 Node pack: `https://github.com/Lightricks/ComfyUI-LTXVideo` — **pinned at audited
-commit `220e1d4`** (re-scan before advancing the pin). Chimera's graph uses three of its nodes
+commit `ced6bad`** (re-scan before advancing the pin). Chimera's graph uses three of its nodes
 (`MultimodalGuider`, `GuiderParameters`, `LTXVImgToVideoConditionOnly`); its sampler, Gemma loader and
-latent upsampler are core — install via ComfyUI-Manager, then `git checkout 220e1d4`, before using the
+latent upsampler are core — install via ComfyUI-Manager, then `git checkout ced6bad`, before using the
 models below.
 
 | File | HuggingFace repo | Destination (`ComfyUI/models/…`) | Size | License |
@@ -289,7 +289,18 @@ enhancer**, and its sound-effects mode powers `audio --mode sfx`.
 | `t5gemma_b_b_ul2.safetensors` | `Comfy-Org/stable-audio-3` | `text_encoders/` | ~1.1 GB | ⚠️ Gemma terms |
 | `qwen3.5_2b_bf16.safetensors` *(prompt enhancer)* | `Comfy-Org/Qwen3.5` | `text_encoders/` | ~4.2 GB | ✅ Apache-2.0 |
 
-**Vocals option (`--model acestep --lyrics "…"`): ACE-Step 1.5 XL Turbo**
+**Songs with lyrics, best sounding (`--model flash --lyrics "…"`): ACE Music V1 Flash**
+
+Core-native since ComfyUI 0.49, one 6.9 GB file. It writes a score first, then the song. In the 2026-12-24 comparison
+with ACE-Step (three songs, two seeds each, 60 s) it sounded clearly better by ear, and matched the requested style
+better (CLAP 0.43 against 0.39), but sang fewer of the words (Whisper recall 0.83 against 0.93) and took ~17–28 s
+against ~5 s. Not compared with Stable Audio 3, which stays the default for instrumentals.
+
+| File | HuggingFace repo | Destination (`ComfyUI/models/…`) | Size | License |
+|------|-----------------|----------------------------------|------|---------|
+| `ace_music_v1_flash_int8_convrot.safetensors` | `Comfy-Org/ACE-Music-V1-Flash` | `checkpoints/` | ~6.9 GB | ⚠️ ACE Music V1 Flash Community License (see the [audio models page](../modules/audio/models.md)) |
+
+**Songs with lyrics, quicker (`--model acestep --lyrics "…"`): ACE-Step 1.5 XL Turbo**
 
 ComfyUI core-native (no extra node pack); 8-step turbo, KSampler euler, cfg 1.0.
 Generates stingers/loops from genre/style tags, and sings `--lyrics` when given (section

@@ -20,8 +20,8 @@ _PROMPT_NODES = {
     ("image", None): ((("brand:positive", "text"), ("brand:positive", "prompt")),
                       (("brand:negative", "text"), ("brand:positive", "negative_prompt"))),
     ("video", None): (("brand:positive", "text"), ("brand:negative", "text")),
-    # ACE-Step's encoder carries the tags; Stable Audio 3 records the brief (its prompt enhancer rewrites it
-    # in-graph, deterministically for a given seed)
+    # ACE-Step's encoder carries the tags; Stable Audio 3 and ACE Music Flash record the brief (they rewrite or
+    # score it in-graph, deterministically for a given seed)
     ("audio", "music"): ((("brand:tags", "tags"), ("brand:prompt", "value")), None),
     ("audio", "sfx"): ((("brand:prompt", "value"),), None),
     ("audio", "foley"): (("brand:foley", "prompt"), ("brand:foley", "negative_prompt")),

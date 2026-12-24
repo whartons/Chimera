@@ -35,13 +35,13 @@ flowchart TD
 ---
 
 ## 1 · Language & Python packages
-The `chimera` package (**v0.6.6**, MIT) is pure Python with one required runtime dependency.
+The `chimera` package (**v0.6.7**, MIT) is pure Python with one required runtime dependency.
 
 | Package | Version | Scope | Used for |
 |---------|---------|-------|----------|
 | **Python** | `>=3.12` | runtime | everything |
 | **pyyaml** | `>=6` | runtime (required) | parse `brand.yaml` manifests |
-| **pytest** | `>=8` | dev | the GPU-free test suite (1599 tests) |
+| **pytest** | `>=8` | dev | the GPU-free test suite (1609 tests) |
 | **ruff** | `>=0.17.1,<0.18` | dev | lint — correctness + likely-bug + modern-syntax (`select=["F", "B", "UP"]`); one minor, the same as the pre-commit hook, so a new ruff can't break CI unannounced |
 | **pytest-cov** | `>=5` | dev | coverage gate (`--cov-fail-under=85`) |
 | **pillow** | `>=12.3` (12.2 has 6 PYSEC advisories) | optional `[images]` | non-PNG logo sizing (`generate._image_size`) — graceful PNG-header fallback if absent; **required by the mesh3d and cad agent loops**, whose judged contact sheet it builds (`auto_generate.py` refuses `--pipeline mesh3d\|cad` without it) |
@@ -62,7 +62,7 @@ scheduled job re-scans upstream and the pin only advances after a clean result.
 
 | Pack | Repo | Pinned commit | Used by | Audit verdict |
 |------|------|--------------|---------|---------------|
-| **ComfyUI-LTXVideo** | `Lightricks/ComfyUI-LTXVideo` | `220e1d4` | video (LTX-2.3 i2v + synced audio: `MultimodalGuider`, `GuiderParameters`, `LTXVImgToVideoConditionOnly`) | safe-with-precautions — never use the cloud `GemmaAPITextEncode`; avoid the prompt-enhancer's `trust_remote_code`. Re-audited `15d09ab → 44c8a36` (18 commits, 2026-10-16: new deps `colour-science` + `openimageio`; HDR and tiled-fusion nodes; the prompt enhancer and the `tricks/` nodes removed) and `44c8a36 → 220e1d4` (2 commits, 2026-11-11: **upstream's own STG fix for ComfyUI ≥ 0.40**, the same unwrap as our withdrawn patch; two HDR nodes removed; a `pyproject.toml` listing the same deps as `requirements.txt`); the three nodes Chimera uses unchanged, no new network. Earlier: `3b9c5cd → 15d09ab` (4 commits, clean). |
+| **ComfyUI-LTXVideo** | `Lightricks/ComfyUI-LTXVideo` | `ced6bad` | video (LTX-2.3 i2v + synced audio: `MultimodalGuider`, `GuiderParameters`, `LTXVImgToVideoConditionOnly`) | safe-with-precautions — never use the cloud `GemmaAPITextEncode`; avoid the prompt-enhancer's `trust_remote_code`. Re-audited `15d09ab → 44c8a36` (18 commits, 2026-10-16: new deps `colour-science` + `openimageio`; HDR and tiled-fusion nodes; the prompt enhancer and the `tricks/` nodes removed) and `44c8a36 → 220e1d4` (2 commits, 2026-11-11: **upstream's own STG fix for ComfyUI ≥ 0.40**, the same unwrap as our withdrawn patch; two HDR nodes removed; a `pyproject.toml` listing the same deps as `requirements.txt`) and `220e1d4 → ced6bad` (2 commits, pack 1.1.1, 2026-12-24: workflow upgrade hints for renamed nodes, HDR node and example changes; no new deps; the same seeds rendered the same clips and audio on ComfyUI 0.50.0); the three nodes Chimera uses unchanged, no new network. Earlier: `3b9c5cd → 15d09ab` (4 commits, clean). |
 | **ComfyUI-HunyuanVideo-Foley** | `phazei/ComfyUI-HunyuanVideo-Foley` | `afd2960` | audio foley (video→SFX) | safe-with-precautions — only 3 nodes used; never run the bundled `cli.py`/`infer.py`/`gradio_app.py` (pickle-RCE) |
 | **ComfyUI_IPAdapter_plus** | `cubiq/ComfyUI_IPAdapter_plus` | `a0f451a` | Phase-4b auto-repaint (SDXL depth-CN + IPAdapter view generation) | safe-with-precautions — clean deps (torch/comfy/PIL/einops), no net/telemetry/exec; only the niche `IPAdapterEmbeds` loader does `torch.load` (don't feed it untrusted `.ipadpt`) |
 
@@ -117,7 +117,7 @@ scheduled job re-scans upstream and the pin only advances after a clean result.
 | Image — `--upscale` | **SeedVR2 7B** (`seedvr2_7b_int8_convrot`) | Comfy-Org · Apache-2.0 · ESRGAN (`4x-UltraSharp.pth`) via `--upscale-model` |
 | Video | **Wan 2.2 14B** (`fp8`, 4-step lightx2v LoRAs; Fun Camera for `--camera`) | Comfy-Org · Apache-2.0 · core nodes · LTX-2.3 22B (synced audio) via `--model ltx23` |
 | Video — `--upscale` | **RelayVSR** 2× (`relayvsr_x2_lightx2v_int8_convrot`) for Wan; LTX's spatial latent upscaler for `--model ltx23` | Comfy-Org · Apache-2.0 · core nodes since ComfyUI 0.45 |
-| Audio — music + sfx | **Stable Audio 3 Medium** (+ Qwen3.5-2B prompt enhancer) | Comfy-Org · core-native · Stability Community License · ACE-Step 1.5 XL Turbo via `--model acestep` |
+| Audio — music + sfx | **Stable Audio 3 Medium** (+ Qwen3.5-2B prompt enhancer) | Comfy-Org · core-native · Stability Community License · songs with lyrics: ACE Music V1 Flash via `--model flash` (6.9 GB, its own community license, [ACE Music](https://acemusic.ai) credit required) or ACE-Step 1.5 XL Turbo via `--model acestep` |
 | Audio — foley | **HunyuanVideo-Foley** | phazei · 48 kHz synced |
 | 3D | **TRELLIS.2** (`trellis_2_int8_convrot`, textured PBR GLB) | Comfy-Org · MIT · core in ComfyUI 0.40 · Pixal3D and Hunyuan3D 2.1 (shape only) via `--model` |
 | Agent loop (judge · rewriter · CAD code-gen) | **Qwen 3.8 27B** (Ollama `qwen3.8:27b`) on 32 GB+ cards; Qwen3-VL 8B / 4B Instruct judge + rewriter on 12–24 GB / under 12 GB | Qwen via Ollama · tier picked from the GPU's memory (`--llm-tier`) · swap a role via `CHIMERA_<ROLE>_MODEL` |
@@ -140,8 +140,8 @@ job (`continue-on-error`). GitHub secret scanning with push protection is on for
 optional pre-commit hooks (`.pre-commit-config.yaml`) include `detect-private-key`.
 
 **Required checks** on `main`: the two pytest matrix jobs — `ubuntu-latest` and `windows-latest`,
-py3.12 (1599 tests, all run locally and on the Linux leg, which installs the `[images]` and `[print]` extras;
-1536 on Windows, which stays on `[dev]`, so the 9 Pillow-gated and 54 print-gated tests skip there and the no-Pillow
+py3.12 (1609 tests, all run locally and on the Linux leg, which installs the `[images]` and `[print]` extras;
+1546 on Windows, which stays on `[dev]`, so the 9 Pillow-gated and 54 print-gated tests skip there and the no-Pillow
 paths are proven; `[print]` would bring Pillow along through scikit-image;
 `--cov-fail-under=85`). Python 3.13 and 3.14 also run on Linux but aren't required. CI runs weekly too (Mondays
 06:00 UTC), so an upstream release that breaks the suite shows up in a week with no commits. Codecov is **not**

@@ -139,6 +139,7 @@ What jobs need on the reference box (model files + 2 GB):
 | Qwen-Image-2.1, including `relight --model qwen_image…` | ~18 GB |
 | Stable Audio 3 | ~16 GB |
 | ACE-Step | ~21 GB |
+| ACE Music Flash | ~9 GB |
 | foley | ~8 GB |
 | TRELLIS.2 | ~16 GB |
 | Wan 2.2 | ~37 GB (+5 GB with RelayVSR `--upscale`) |

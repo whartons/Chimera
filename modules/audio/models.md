@@ -1,6 +1,6 @@
 # Audio module — models
 
-Three stacks. Download each file and drop it into the matching
+Four stacks. Download each file and drop it into the matching
 `ComfyUI/models/...` subfolder. Filenames must match those in the template
 JSONs (or edit the templates to match what you downloaded). No machine-absolute
 paths — all destinations are relative to your `ComfyUI/` root.
@@ -20,6 +20,21 @@ encoder) and `Comfy-Org/Qwen3.5` (the prompt enhancer):
 
 The Stability AI Community License allows free use below a revenue threshold. Chimera picks the best
 model regardless; a fork that needs other terms can pin `audio.music_model: acestep`.
+
+---
+
+## Music stack — ACE Music V1 Flash (`--model flash`)
+
+Core-native since ComfyUI 0.49 (no node pack), and one file holds everything:
+
+| File | HuggingFace repo | Destination (`ComfyUI/models/…`) | Size | License |
+|------|-----------------|----------------------------------|------|---------|
+| `ace_music_v1_flash_int8_convrot.safetensors` | `Comfy-Org/ACE-Music-V1-Flash` | `checkpoints/` | ~6.9 GB | ⚠️ ACE Music V1 Flash Community License |
+
+> **License note** (read 2026-12-24; the license itself governs): commercial use is allowed under USD 500,000 of
+> annual revenue. The licensor claims no rights in the songs, and they need no credit, but they may not be used to
+> train other models. **A tool offered to others must credit [ACE Music](https://acemusic.ai)** in its help,
+> documentation and README; Chimera does, so keep those lines in a fork that ships this model.
 
 ---
 
@@ -137,7 +152,7 @@ Re-scan the pack before advancing the pinned commit to a newer revision.
 - **Foley model subfolder:** the three foley `.safetensors` files go in
   `models/foley/`, not the standard `models/checkpoints/`. The
   `HunyuanModelLoader` and `HunyuanDependenciesLoader` nodes target that path.
-- **No node pack needed for music.** ACE-Step 1.5 XL Turbo is fully core-native;
+- **No node pack needed for music.** All three music models are fully core-native;
   installing the foley pack does not affect the music workflow.
 - **Post-Jan-2026 models:** ACE-Step 1.5 XL and HunyuanVideo-Foley are recent
   releases. Smoke-test after any update, and re-scan the foley node pack before
