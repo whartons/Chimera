@@ -53,7 +53,10 @@
       "mcp__freecad__delete_object",
       "mcp__freecad__insert_part_from_library",
       "mcp__freecad__run_fem_analysis",
-      "mcp__freecad__reload_document"
+      "mcp__freecad__reload_document",
+      "mcp__freecad__create_spatial_comment",
+      "mcp__freecad__propose_spatial_comment_resolution",
+      "mcp__freecad__delete_spatial_comment"
     ]
   }
 }

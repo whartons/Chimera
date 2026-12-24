@@ -47,8 +47,8 @@ def test_comfyui_qwenvl_not_auto_pinned():
 
 
 def test_freecad_pinned_via_github_git_pack():
-    # FreeCAD MCP is on GitHub -> tracked by check_git_pack (GIT_PACKS), pinned to commit ec8abf2.
-    assert any(owner == "neka-nat" and repo == "freecad-mcp" and pin == "ec8abf2"
+    # FreeCAD MCP is on GitHub -> tracked by check_git_pack (GIT_PACKS), pinned to commit 987dfb4.
+    assert any(owner == "neka-nat" and repo == "freecad-mcp" and pin == "987dfb4"
                for _, owner, repo, pin in ur.GIT_PACKS)
 
 
@@ -324,7 +324,7 @@ def test_gather_advisories_and_apps_cover_every_pin_and_host_app(monkeypatch):
     monkeypatch.setattr(ur, "check_npm_advisories", lambda *a: ("ok", "npm"))
     rows = ur.gather_advisories()
     assert len(rows) == len(ur.GIT_PACKS) + len(ur.NPM_PACKS) + 1 + sum(1 for a in ur.HOST_APPS if a[2])
-    assert ("freecad-mcp (FreeCAD MCP)", "neka-nat/freecad-mcp", "0.1.30", "ec8abf2") in calls
+    assert ("freecad-mcp (FreeCAD MCP)", "neka-nat/freecad-mcp", "0.1.34", "987dfb4") in calls
     assert ("ComfyUI", "Comfy-Org/ComfyUI", ur.COMFY_REF, None) in calls
     monkeypatch.setattr(ur, "check_comfyui", lambda: ("info", "comfy"))
     monkeypatch.setattr(ur, "check_app", lambda *a: ("ok", a[0]))

@@ -14,8 +14,8 @@ pass `--model` to use the earlier models (Z-Image / FLUX.2, LTX-2.3, ACE-Step, H
 `--upscale` also needs `--upscale-model 4x-UltraSharp.pth` (SeedVR2's nodes are new in 0.40),
 `audio --mode sfx` has no older path (it is Stable Audio 3 only), and the mesh3d agent loop needs
 `--mesh-model hunyuan21`, plus `--model` with a Z-Image or FLUX.2 file for its concept image (or
-`--from-image`). Wan's `video --upscale` (RelayVSR) needs **0.45**. The reference build is **0.45.2** (Comfy
-Desktop 1.1.9). LTX-2.3's STG runs on ≥ 0.40 with the pinned LTXVideo pack, which carries upstream's own fix (see
+`--from-image`). Wan's `video --upscale` (RelayVSR) needs **0.45**. The reference build is **0.50.0** (Comfy
+Desktop 1.4.0). LTX-2.3's STG runs on ≥ 0.40 with the pinned LTXVideo pack, which carries upstream's own fix (see
 [`../modules/video/README.md`](../modules/video/README.md)).
 
 **Uploads don't overwrite.** Chimera uploads its inputs (logos, product shots, start frames, foley clips) into
@@ -165,11 +165,11 @@ The Python MCP servers launch via Astral's `uv`. Install once:
 4. In Claude Code: `/mcp` → approve **blender** (project-scoped servers need one-time approval).
 
 ### FreeCAD
-1. Install **FreeCAD 1.1.4 or newer** (winget `FreeCAD.FreeCAD` or freecad.org; earlier releases
-   have HIGH security advisories triggered by opening a crafted `.FCStd`).
-2. Copy the **whole `FreeCADMCP` addon** directory (`addon/FreeCADMCP/` at commit `ec8abf2`,
-   including its `package.xml`) into FreeCAD's user `Mod/` dir, keeping no backup copies inside `Mod/`. **FreeCAD 1.1 uses a versioned data dir** — Windows: `%APPDATA%\FreeCAD\v1-1\Mod\`
-   (1.0 omits the `v1-1`). Unsure? In FreeCAD use **Tools → Open user data directory** and copy into
+1. Install **FreeCAD 26.3 or newer** (freecad.org or its GitHub releases). 1.1.4 works too, but on Windows
+   it has a HIGH advisory that 26.3 fixes; anything older has more.
+2. Copy the **whole `FreeCADMCP` addon** directory (`addon/FreeCADMCP/` at commit `987dfb4`,
+   including its `package.xml`) into FreeCAD's user `Mod/` dir, keeping no backup copies inside `Mod/`. **The data dir is named after the FreeCAD version** — Windows: `%APPDATA%\FreeCAD\v26-3\Mod\`
+   (`v1-1` for 1.1). Unsure? In FreeCAD use **Tools → Open user data directory** and copy into
    the `Mod/` there. Then **fully restart FreeCAD** and select the **"MCP Addon" workbench**.
 3. Click the **"Start RPC Server"** toolbar button (auto-start is opt-in, default OFF) → binds
    `127.0.0.1:9875`. **Leave "Remote Connections" OFF.**

@@ -11,8 +11,12 @@ class ComfyClient:
         self.base = base_url.rstrip("/")
         self.timeout = timeout
 
+    def _url(self, path) -> str:
+        """`path` under /api, where ComfyUI serves every route; 0.50 warns that the bare paths will be removed."""
+        return (self.base if self.base.endswith("/api") else self.base + "/api") + path
+
     def _get(self, path):
-        with urllib.request.urlopen(self.base + path, timeout=self.timeout) as r:
+        with urllib.request.urlopen(self._url(path), timeout=self.timeout) as r:
             return json.loads(r.read())
 
     def _upload(self, file_path, subfolder="", overwrite=False) -> str:
@@ -41,7 +45,7 @@ class ComfyClient:
                  + b"Content-Type: application/octet-stream" + crlf + crlf
                  + file_path.read_bytes() + crlf
                  + b"--" + boundary.encode() + b"--" + crlf)
-        req = urllib.request.Request(self.base + "/upload/image", data=body,
+        req = urllib.request.Request(self._url("/upload/image"), data=body,
                                      headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
             res = json.loads(r.read())
@@ -58,7 +62,7 @@ class ComfyClient:
 
     def queue_prompt(self, workflow: dict) -> str:
         body = json.dumps({"prompt": workflow}).encode()
-        req = urllib.request.Request(self.base + "/prompt", data=body,
+        req = urllib.request.Request(self._url("/prompt"), data=body,
                                      headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
@@ -80,7 +84,7 @@ class ComfyClient:
         """Ask ComfyUI to unload models / free VRAM (POST /free) before a heavy run, so
         sequential large models (e.g. a 22B video model then an image model) don't OOM."""
         body = json.dumps({"unload_models": unload_models, "free_memory": free_memory}).encode()
-        req = urllib.request.Request(self.base + "/free", data=body,
+        req = urllib.request.Request(self._url("/free"), data=body,
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=self.timeout):
             pass
@@ -176,7 +180,7 @@ class ComfyClient:
         name the prompt, so nothing else is touched: /queue's delete matches only that id, and /interrupt with a
         prompt_id fires only while that prompt is the one running. Raises OSError if ComfyUI can't be reached."""
         for path, body in (("/queue", {"delete": [prompt_id]}), ("/interrupt", {"prompt_id": prompt_id})):
-            req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
+            req = urllib.request.Request(self._url(path), data=json.dumps(body).encode(),
                                          headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=self.timeout):
                 pass

@@ -26,7 +26,7 @@ GIT_PACKS = [
     ("ComfyUI-LTXVideo", "Lightricks", "ComfyUI-LTXVideo", "220e1d4"),
     ("ComfyUI-HunyuanVideo-Foley", "phazei", "ComfyUI-HunyuanVideo-Foley", "afd2960"),
     ("ComfyUI_IPAdapter_plus", "cubiq", "ComfyUI_IPAdapter_plus", "a0f451a"),
-    ("freecad-mcp (FreeCAD MCP)", "neka-nat", "freecad-mcp", "ec8abf2"),
+    ("freecad-mcp (FreeCAD MCP)", "neka-nat", "freecad-mcp", "987dfb4"),
 ]
 # git packs held behind upstream on purpose: {"owner/repo": (commit re-audited up to, why)}. The report stays
 # quiet until upstream moves past the audited commit. (LTXVideo was held at 15d09ab until upstream fixed STG on
@@ -39,14 +39,14 @@ NPM_PACKS = [("comfyui-mcp (MCP bridge)", "comfyui-mcp", "0.18.0")]
 # self-update and panel auto-install; the weekly security routine re-scans new releases there)
 NPM_HOLDS = {"comfyui-mcp": "#56"}
 # the released version a pinned pack is at, where the project tags versions: advisories name affected versions
-PACK_VERSIONS = {"neka-nat/freecad-mcp": "0.1.30"}
-COMFY_REF = "0.45.2"   # the reference build documented in docs/STACK.md / SETUP.md
+PACK_VERSIONS = {"neka-nat/freecad-mcp": "0.1.34"}
+COMFY_REF = "0.50.0"   # the reference build documented in docs/STACK.md / SETUP.md
 # The host apps besides ComfyUI that Chimera is validated against (docs/STACK.md §7 — keep in sync): (name,
 # reference version, GitHub repo for releases + security advisories, endoflife.date product for end of life)
 HOST_APPS = [
     ("Ollama", "0.40.5", "ollama/ollama", None),
-    ("FreeCAD", "1.1.4", "FreeCAD/FreeCAD", None),
-    ("Blender", "5.2.2", None, "blender"),
+    ("FreeCAD", "26.3", "FreeCAD/FreeCAD", None),
+    ("Blender", "5.2.6", None, "blender"),
     ("Node.js", "24", None, "nodejs"),
     ("Python (CI)", "3.12", None, "python"),
 ]
