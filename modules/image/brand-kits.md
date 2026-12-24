@@ -35,8 +35,8 @@ get consistent look from style + palette words.
 The manifest `negative` goes into the image and video graphs' negative text (video appends its own
 family's list) and the sidecar records what the graph carries. Ming-Image has no negative at all, and Z-Image has no negative text (it zeroes
 its negative with `ConditioningZeroOut`, even the CFG-4 `base` variant, so its sidecars record `""`), and
-audio never takes it: music and sfx have no text negative (Stable Audio 3's stays empty, ACE-Step zeroes
-its conditioning), and foley uses `audio.foley_negative` instead.
+audio never takes it: music and sfx have no text negative (Stable Audio 3's stays empty, ACE-Step and
+ACE Music Flash zero their conditioning), and foley uses `audio.foley_negative` instead.
 
 No image recipe samples with it: Qwen-Image-2.1 and FLUX.2 run at CFG 1, where ComfyUI skips the negative
 pass entirely. It changes the output only for video sampled **above CFG 1**: LTX-2.3 and Wan 2.2

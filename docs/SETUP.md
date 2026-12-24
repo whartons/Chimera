@@ -14,7 +14,7 @@ pass `--model` to use the earlier models (Z-Image / FLUX.2, LTX-2.3, ACE-Step, H
 `--upscale` also needs `--upscale-model 4x-UltraSharp.pth` (SeedVR2's nodes are new in 0.40),
 `audio --mode sfx` has no older path (it is Stable Audio 3 only), and the mesh3d agent loop needs
 `--mesh-model hunyuan21`, plus `--model` with a Z-Image or FLUX.2 file for its concept image (or
-`--from-image`). Wan's `video --upscale` (RelayVSR) needs **0.45**. The reference build is **0.50.0** (Comfy
+`--from-image`). Wan's `video --upscale` (RelayVSR) needs **0.45**, and songs on `audio --model flash` need **0.49**. The reference build is **0.50.0** (Comfy
 Desktop 1.4.0). LTX-2.3's STG runs on ≥ 0.40 with the pinned LTXVideo pack, which carries upstream's own fix (see
 [`../modules/video/README.md`](../modules/video/README.md)).
 
